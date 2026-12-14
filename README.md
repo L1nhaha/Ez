@@ -1,0 +1,327 @@
+# ArchiveX
+
+ArchiveX 是一款为 macOS 原生开发的双入口解压缩工具：
+
+1. **Finder 右键二级菜单**：不打开主程序，也能在 Finder 中直接预览、解压到桌面/文稿/下载、测试压缩包，或把文件压缩成 ZIP / 7Z。
+2. **压缩包预览窗口**：先浏览压缩包里的目录树和文件信息，再只解压选中的文件或文件夹，不必每次全部解压。
+3. **macOS 元数据清理**：压缩时自动排除 `.DS_Store`、`__MACOSX`、`._*` 等文件，避免在 Windows、Linux、NAS 等其他设备上看到无用的 macOS 文件。
+
+![ArchiveX 预览窗口](Docs/archivex-preview.png)
+
+![ArchiveX 欢迎页](Docs/archivex-welcome.png)
+
+---
+
+## 功能
+
+### Finder 右键菜单（BetterZip 风格）
+
+选中文件或压缩包后右键，会直接出现 ArchiveX 的菜单项，而不是藏在“服务”二级菜单里：
+
+```text
+预览压缩包内容…
+解压到 ▸
+    桌面
+    文稿
+    下载
+    与压缩包相同位置
+    选择位置…
+快速操作 ▸
+    解压到桌面，压缩包移至废纸篓
+    解压到下载，压缩包移至废纸篓
+    测试压缩包
+压缩为 ▸
+    ZIP · 保存到当前文件夹 / 桌面
+    7Z  · 保存到当前文件夹 / 桌面
+    TAR.GZ · 保存到当前文件夹
+    7Z 加密 · 保存到当前文件夹…
+    选择格式与位置…
+```
+
+- 只解压压缩包时，不需要先打开 ArchiveX；会显示一个紧凑的任务窗口和进度。
+- 支持多选压缩包后分别解压到同一个位置。
+- “移至废纸篓”只会在解压成功后执行，并且使用系统废纸篓，可恢复。
+- 普通文件/文件夹支持直接压缩为 ZIP 或 7Z；7Z 加密会弹出密码输入框。
+- 右键解压加密压缩包时会先弹出密码输入框，验证通过后才开始写入目标文件夹。
+- Finder 工具栏会加载一个 ArchiveX 按钮；即使右键菜单暂时没有刷新，也可以从工具栏打开“新建压缩包…”或主程序。
+- 设置页提供“修复 Finder 集成”按钮，可重新注册扩展并重启 Finder。
+
+### 预览与选择性解压
+
+- 以目录树显示压缩包内容：名称、解压后大小、压缩后大小、修改时间、压缩方式。
+- 支持展开/折叠、按列排序、搜索过滤。
+- 可以只选中一个文件夹或几个文件，然后点击“解压”，只解压这些内容。
+- 双击文件或按空格，可将单个文件临时解出来并用 Quick Look 预览；关闭预览窗口后自动清理临时文件。
+- 加密压缩包会提示输入密码；密码只在当前会话/操作中使用，不写入磁盘。
+- 解压结果会保留压缩包内唯一的顶层文件夹，不会出现 `设计资料/设计资料/…` 这种重复目录。
+- 支持把压缩包直接拖入窗口。
+
+### 创建压缩包
+
+- 支持 ZIP、7Z、TAR、TAR.GZ、TAR.BZ2、TAR.XZ。
+- ZIP / 7Z 有 5 档压缩级别；TAR 系列使用系统 tar 工具，不提供密码和级别选项。
+- 7Z 支持 AES-256 密码加密并隐藏文件名。
+- 可选择保存位置和压缩包名称；重名时自动生成“名称 2”。
+- **默认排除 macOS 元数据**：`.DS_Store`、`__MACOSX`、`._*`、`.Spotlight-V100`、`.Trashes`、`.fseventsd` 等不会进入新压缩包，TAR 系列同样适用。
+- 完成提示可分别设置为“不提示 / 应用内提示 / 系统通知”；失败始终弹窗。
+- 该清理只针对压缩包内容，不是让 ArchiveX 本身跨平台运行；压缩包拿到 Windows、Linux、NAS 等设备上会更干净。
+
+### 设置
+
+点击工具栏右侧的齿轮，或按 `⌘,` 打开设置：
+
+- **通用**：默认压缩格式（ZIP / 7Z / TAR / TAR.GZ / TAR.BZ2 / TAR.XZ）、默认压缩级别、默认解压位置、任务完成后自动在 Finder 中显示。
+- **元数据**：自动排除 macOS 元数据（默认开启）；压缩、预览和解压时都会生效。
+- **通知**：分别设置解压和压缩成功后的提示方式：
+  - 不提示
+  - 应用内提示（默认）
+  - 系统通知
+  - 失败时始终弹出错误窗口，不受成功提示设置影响
+- **Windows**：默认旧版 Windows 自带解压兼容 ZIP、压缩前 Windows 非法文件名检测。
+- **Finder**：查看 Finder 扩展状态、修复 Finder 集成、打开系统扩展设置。
+
+![ArchiveX 设置](Docs/archivex-settings.png)
+
+![ArchiveX 通知设置](Docs/archivex-notifications.png)
+
+系统通知需要 macOS 通知权限；如果权限被拒绝，成功提示会自动回退为应用内提示，失败仍然始终弹窗。
+
+### Windows 兼容
+
+ArchiveX 提供两套 ZIP 文件名策略：
+
+- **标准 ZIP（默认）**：文件名使用 UTF-8，并设置 ZIP UTF-8 标志；适合 Windows 7-Zip / WinRAR、macOS 和 Linux。
+- **旧版 Windows 兼容 ZIP**：文件名使用 GBK（CP936）并清除 UTF-8 标志；适合中文 Windows 系统自带解压。
+
+旧版模式可以：
+- 在设置 → Windows 中设为默认；
+- 或在“新建压缩包”窗口中逐次勾选；
+- 仅适用于 ZIP，不支持密码。
+
+同时默认开启 **Windows 非法文件名检测**，会检查：
+
+- `? * : " < > |` 等 Windows 非法字符
+- `CON`、`NUL`、`COM1` 等保留名称
+- 结尾的空格或点
+- 大小写不同的同名文件
+- 符号链接和过长的路径
+
+检测到问题时，压缩设置中会提示；旧版 Windows 兼容模式会自动把这些名称替换为 Windows 安全名称（只改变压缩包内名称，不修改原文件）。
+
+> 说明：旧版 Windows 兼容 ZIP 是为中文 Windows 自带解压器准备的；在 macOS、Linux 或非中文 Windows 上，使用标准 UTF-8 ZIP 更合适。
+
+![Windows 兼容设置](Docs/archivex-windows.png)
+
+![Windows 非法文件名检测](Docs/archivex-windows-warning.png)
+
+### 支持格式
+
+由内置 7-Zip 26.05 引擎处理，包括：
+
+解压支持：ZIP / ZIPX / 7Z / RAR / TAR / TAR.GZ / TAR.BZ2 / TAR.XZ / GZ / TGZ / BZ2 / TBZ / XZ / TXZ / ZST / TZST / LZMA / CAB / ISO / CPIO / DMG，以及 JAR / WAR / APK / XPI / EPUB 等 ZIP 容器格式。
+
+创建支持：ZIP / 7Z / TAR / TAR.GZ / TAR.BZ2 / TAR.XZ。
+
+| 格式 | 创建 | 解压 / 预览 |
+|---|---|---|
+| ZIP / ZIPX / 7Z | ✓ | ✓ |
+| TAR / TAR.GZ / TAR.BZ2 / TAR.XZ | ✓ | ✓ |
+| RAR（RAR4 / RAR5） | — | ✓ |
+| GZ / BZ2 / XZ / ZST / LZMA / CAB / ISO / DMG 等 | — | ✓ |
+
+![格式支持与 RAR 说明](Docs/archivex-formats.png)
+
+![TAR.GZ 预览](Docs/archivex-targz.png)
+
+RAR 只支持解压和浏览，不支持创建。RAR 的压缩算法是专有格式，ArchiveX 不捆绑 WinRAR/RARLAB 的专有 `rar` 工具；解压和预览使用 7-Zip 的 RAR 解码器。
+
+演示压缩包 `Samples/加密资料.7z` 的密码是 `archivex`。
+
+---
+
+## 安装
+
+### 环境要求
+
+- macOS 13 Ventura 或更高版本
+- Apple Silicon（当前预编译包为 arm64；Intel 需要自行用源码重新构建）
+- 已安装 Command Line Tools：`xcode-select --install`
+- 不需要完整 Xcode
+- Python 3 + Pillow 只在重新生成图标时需要（仓库已包含生成好的 `.icns`）
+
+### 一条命令安装
+
+```bash
+cd "/Users/lin/project/压缩包软件"
+make install
+```
+
+`make install` 会：
+
+1. 用 `scripts/build.sh` 编译应用和 Finder 扩展；
+2. 安装到 `~/Applications/ArchiveX.app`；
+3. 向 macOS 注册 Finder 扩展，并重启 Finder 让扩展立即加载；
+4. 启动 ArchiveX。
+
+也可以分步执行：
+
+```bash
+make build                 # 生成 build/ArchiveX.app
+./scripts/install.sh --no-build
+```
+
+### 启用 Finder 扩展
+
+如果右键菜单没有出现：
+
+1. 打开 **系统设置 → 通用 → 登录项与扩展 → Finder 扩展**（macOS 13 在“隐私与安全性 → 扩展”）。
+2. 勾选 **ArchiveX**。
+3. 如果仍未出现，打开 ArchiveX 设置 → **Finder** → **修复 Finder 集成**。它会重新注册扩展，并提供重启 Finder 的操作。
+4. 欢迎页的 Finder 提示现在只会在扩展未启用时出现；可以点“不再提示”隐藏，也可以在设置 → Finder 中重新开启。扩展启用后提示会自动消失。
+
+![Finder 启用提示与“不再提示”](Docs/archivex-finder-prompt.png)
+4. 也可以手动执行：
+
+```bash
+killall Finder
+```
+
+Finder 会在重新启动后加载扩展。扩展的状态可以在 ArchiveX 欢迎页底部实时看到。
+
+### 卸载
+
+```bash
+./scripts/uninstall.sh
+```
+
+会移除应用、Finder 扩展注册、命令缓存和预览缓存，不删除用户自己的压缩包。
+
+---
+
+## 使用
+
+### Finder
+
+- 右键单击一个压缩包：选择“预览压缩包内容…”打开预览窗口；或使用“解压到”直接解压。
+- 右键单击普通文件/文件夹：使用“压缩为”生成压缩包。
+- 右键单击桌面空白处：选择“新建压缩包…”打开主程序并选择要压缩的项目。
+- 多选压缩包：右键“分别解压到”桌面、文稿、下载等位置。
+
+### 预览窗口
+
+- 工具栏 **打开**：选择任意压缩包。
+- 工具栏 **新建**：选择文件/文件夹后打开压缩设置。
+- 工具栏 **解压**：点击主按钮弹出菜单，可以解压所选、全部，或直接解压到桌面/下载/原目录。
+- 工具栏 **预览**：对选中的单个文件使用 Quick Look。
+- 工具栏 **测试**：检查压缩包完整性和密码。
+- 搜索框：按名称或路径过滤目录树。
+- 工具栏最右侧的齿轮打开设置；`⌘,` 也可以。
+- 快捷键：`⌘O` 打开、`⇧⌘E` 解压所选、`⌘E` 全部解压、`⌘Y` 快速预览、空格快速预览、`⌘F` 搜索、`⌘T` 测试、`⌘R` 刷新。
+
+### 权限提示
+
+首次访问桌面、文稿或下载目录时，macOS 可能提示授予“文件与文件夹”访问权限。允许后 ArchiveX 才能读取这些位置的压缩包。若误点拒绝，可在 **系统设置 → 隐私与安全性 → 文件与文件夹** 中重新开启。
+
+---
+
+## 工程结构
+
+```text
+ArchiveX/
+├── Sources/
+│   ├── Shared/                  # 应用与 Finder 扩展共用
+│   │   ├── ArchiveTypes.swift   # 格式、条目、目标位置模型
+│   │   ├── ArchiveCommand.swift # 命令 JSON、URL/粘贴板命令桥
+│   │   └── Formatting.swift
+│   ├── App/
+│   │   ├── main.swift / AppDelegate.swift
+│   │   ├── MainWindowController.swift
+│   │   ├── ArchiveBrowserViewController.swift
+│   │   ├── ArchiveEngine.swift  # 7-Zip 进程封装与输出解析
+│   │   ├── JobCenter.swift      # 解压/压缩任务与进度窗口
+│   │   ├── CompressionOptionsWindowController.swift
+│   │   ├── PreviewWindowController.swift
+│   │   └── ...
+│   └── Finder/
+│       └── FinderSync.swift     # Finder Sync 扩展与二级菜单
+├── Resources/                   # Info.plist、图标、扩展 entitlements
+├── Vendor/7zz                   # 7-Zip 26.05 可执行文件
+├── scripts/                     # 构建、安装、示例、图标、7-Zip 构建
+├── Samples/                     # 演示压缩包
+├── Docs/                        # 截图
+└── Makefile
+```
+
+### 关键设计
+
+- **Finder 扩展**使用 `FIFinderSync` 在右键菜单中直接插入顶层菜单项和二级子菜单；同时提供一个 Finder 工具栏项，让扩展在 Finder 启动时可靠加载。
+- 菜单动作使用一组固定的 Objective-C selector，而不是依赖 `representedObject`。Finder 会把右键菜单复制到自己的进程；自定义对象可能丢失，而 selector 不会。
+- 扩展在沙盒内通过 `getpwuid` 解析真实用户主目录，确保监控 `/Users/<用户名>/Desktop` 等目录，而不是扩展容器。
+- 扩展是**沙盒化**的（Finder Sync 的注册/运行要求，`Resources/ArchiveXFinder.entitlements`），它不直接解压。
+- 命令通过自定义 URL 的 `payload` 参数传递；选择项很多、URL 过长时，会自动改用系统命名粘贴板（NSPasteboard）传递，主程序读取后立即清空。
+- 主应用不会读取 Finder 扩展的沙盒容器，因此不会再触发“ArchiveX 想访问其他 App 的数据”这个系统隐私提示。
+- 命令传递完成后，主应用执行 7-Zip 并显示任务进度窗口。
+- 因此即使 ArchiveX 主程序没有打开，右键操作也能在后台拉起一个只显示进度/结果的小窗口，而不必展示完整预览界面。
+- 解压采用“先解到目标盘临时目录，再移动到最终目录”的方式，从而同时处理：
+  - 压缩包只有一个顶层文件夹（保留该文件夹，不重复嵌套）；
+  - 压缩包是扁平结构（创建一个以压缩包命名的新文件夹）；
+  - 只解压了部分文件（只保留被选中的结构）。
+
+### 构建细节
+
+- 只用 Command Line Tools 中的 `swiftc` 手工编译 `.app` 与 `.appex`，不依赖 Xcode 工程。
+- 扩展先签名，再签名外层 app；扩展必须带 App Sandbox entitlement 才会被 Finder Sync 注册。
+- 7-Zip 从官方 26.05 源码构建，见 `scripts/build-7zip.sh`；再签名后放入 `Contents/Resources/7zz`。
+- 默认使用 ad-hoc 签名，适合本机开发和使用。若要分发，请替换为 Developer ID 签名并 notarize：
+
+```bash
+CODESIGN_IDENTITY="Developer ID Application: ..." ./scripts/build.sh release
+```
+
+---
+
+## 开发与验证
+
+```bash
+make test       # 用内置样例测试列表、测试、选择性解压
+make samples    # 重新生成 Samples/*.zip / *.7z
+make icon       # 重新生成 AppIcon.icns
+make debug      # 未优化构建，带调试符号
+```
+
+内置诊断命令（不启动 GUI）：
+
+```bash
+build/ArchiveX.app/Contents/MacOS/ArchiveX --list Samples/设计资料.zip
+build/ArchiveX.app/Contents/MacOS/ArchiveX --test Samples/设计资料.zip
+build/ArchiveX.app/Contents/MacOS/ArchiveX --extract Samples/设计资料.zip /tmp/out "设计资料/界面稿"
+build/ArchiveX.app/Contents/MacOS/ArchiveX --compress sevenZip /tmp/out.7z SomeFolder
+```
+
+应用内截图（用于文档）：
+
+```bash
+build/ArchiveX.app/Contents/MacOS/ArchiveX --screenshot-welcome /tmp/welcome.png
+build/ArchiveX.app/Contents/MacOS/ArchiveX --screenshot Samples/设计资料.zip /tmp/preview.png
+```
+
+---
+
+## 已知限制
+
+- 当前构建为 Apple Silicon（arm64）。Intel Mac 需用源码重新构建 7-Zip 并重新编译应用。
+- 使用 ad-hoc 签名，没有 Apple notarization；从网络传输到另一台 Mac 后可能被 Gatekeeper 拦截，需要右键“打开”或重新签名。
+- 不支持在压缩包内直接添加/删除文件（只做浏览、测试、选择性解压、创建新压缩包）。
+- 元数据清理只影响 ArchiveX 新建的压缩包和 ArchiveX 的预览/解压；不会重写磁盘上已有的压缩包。
+- 首次访问桌面、文稿或下载目录时，macOS 仍可能询问“文件与文件夹”访问权限；这是读取压缩包/写入解压结果所需的权限，与“访问其他 App 的数据”不同。
+- 7-Zip 的密码通过命令行参数传给子进程；密码不会写入配置文件，但在操作进行的数秒内，本机进程列表可能看到该参数。对密码安全有更高要求时，建议后续改用专用 helper 并通过管道传递。
+- Finder 扩展依赖系统“Finder 扩展”开关；某些企业 MDM 配置可能禁止用户启用第三方 Finder 扩展。
+- 安装脚本会重启 Finder，以便新扩展立即加载；这会短暂关闭所有 Finder 窗口。
+
+---
+
+## 第三方组件
+
+7-Zip 26.05，版权归 Igor Pavlov 所有，使用 GNU LGPL + unRAR license restriction。完整许可证见 `Vendor/Licenses/` 与 `THIRD_PARTY_NOTICES.md`。
+
+ArchiveX 自身代码采用 MIT License，见 `LICENSE`。

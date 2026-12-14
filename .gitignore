@@ -1,0 +1,11 @@
+# Build outputs
+build/
+.build/
+dist/
+
+# Vendored 7-Zip binary (rebuilt by scripts/build-7zip.sh)
+Vendor/7zz
+
+# macOS
+.DS_Store
+*.xcuserstate
