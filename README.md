@@ -10,6 +10,8 @@ ArchiveX 是一款为 macOS 原生开发的双入口解压缩工具：
 
 ![ArchiveX 欢迎页](Docs/archivex-welcome.png)
 
+> 每个版本的更新内容见 [CHANGELOG.md](CHANGELOG.md)。
+
 ---
 
 ## 功能
