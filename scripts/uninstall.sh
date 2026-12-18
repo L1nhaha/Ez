@@ -12,6 +12,11 @@ echo "==> Disabling Finder extension"
 /usr/bin/pluginkit -e ignore -i com.archivex.app.finder >/dev/null 2>&1 || true
 /usr/bin/killall Finder >/dev/null 2>&1 || true
 
+echo "==> Restoring system default archive handlers"
+if [[ -x "$DEST/Contents/MacOS/ArchiveX" ]] && strings "$DEST/Contents/MacOS/ArchiveX" | grep -q -- "--set-double-click"; then
+    "$DEST/Contents/MacOS/ArchiveX" --set-double-click system >/dev/null 2>&1 || true
+fi
+
 echo "==> Removing application"
 rm -rf "$DEST"
 

@@ -14,6 +14,18 @@ enum SuccessNotificationStyle: String, CaseIterable {
     }
 }
 
+enum ArchiveDoubleClickAction: String, CaseIterable {
+    case systemDefault
+    case openPreview
+
+    var displayName: String {
+        switch self {
+        case .systemDefault: return "使用系统默认（直接解压）"
+        case .openPreview: return "在 ArchiveX 中打开预览"
+        }
+    }
+}
+
 enum AppSettings {
     enum Key {
         static let excludeMacMetadata = "excludeMacMetadata"
@@ -26,6 +38,8 @@ enum AppSettings {
         static let finderWelcomePromptDismissed = "finderWelcomePromptDismissed"
         static let defaultLegacyWindowsZip = "defaultLegacyWindowsZip"
         static let checkWindowsNames = "checkWindowsNames"
+        static let archiveDoubleClickAction = "archiveDoubleClickAction"
+        static let previousArchiveDefaultHandlers = "previousArchiveDefaultHandlers"
     }
 
     static let didChange = Notification.Name("com.archivex.settingsDidChange")
@@ -42,7 +56,8 @@ enum AppSettings {
             Key.compressionSuccessStyle: SuccessNotificationStyle.inApp.rawValue,
             Key.finderWelcomePromptDismissed: false,
             Key.defaultLegacyWindowsZip: false,
-            Key.checkWindowsNames: true
+            Key.checkWindowsNames: true,
+            Key.archiveDoubleClickAction: ArchiveDoubleClickAction.systemDefault.rawValue
         ])
     }
 
@@ -127,6 +142,25 @@ enum AppSettings {
         }
     }
 
+    static var archiveDoubleClickAction: ArchiveDoubleClickAction {
+        get {
+            let raw = defaults.string(forKey: Key.archiveDoubleClickAction)
+                ?? ArchiveDoubleClickAction.systemDefault.rawValue
+            return ArchiveDoubleClickAction(rawValue: raw) ?? .systemDefault
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: Key.archiveDoubleClickAction)
+            NotificationCenter.default.post(name: didChange, object: nil)
+        }
+    }
+
+    /// Default handlers that were active before ArchiveX took over archive
+    /// types, keyed by UTType identifier. Stored as application paths.
+    static var previousArchiveDefaultHandlers: [String: String] {
+        get { defaults.dictionary(forKey: Key.previousArchiveDefaultHandlers) as? [String: String] ?? [:] }
+        set { defaults.set(newValue, forKey: Key.previousArchiveDefaultHandlers) }
+    }
+
     static var extractionSuccessStyle: SuccessNotificationStyle {
         get {
             let raw = defaults.string(forKey: Key.extractionSuccessStyle) ?? SuccessNotificationStyle.inApp.rawValue
@@ -160,6 +194,7 @@ enum AppSettings {
         defaults.set(false, forKey: Key.finderWelcomePromptDismissed)
         defaults.set(false, forKey: Key.defaultLegacyWindowsZip)
         defaults.set(true, forKey: Key.checkWindowsNames)
+        defaults.set(ArchiveDoubleClickAction.systemDefault.rawValue, forKey: Key.archiveDoubleClickAction)
         NotificationCenter.default.post(name: didChange, object: nil)
     }
 }

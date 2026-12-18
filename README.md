@@ -56,6 +56,21 @@ ArchiveX 是一款为 macOS 原生开发的双入口解压缩工具：
 - 解压结果会保留压缩包内唯一的顶层文件夹，不会出现 `设计资料/设计资料/…` 这种重复目录。
 - 支持把压缩包直接拖入窗口。
 
+### 双击打开压缩包（可选）
+
+macOS 默认双击 ZIP 等压缩包会调用系统“归档实用工具”直接解压。可以在 **设置 → Finder → 双击压缩包** 中选择：
+
+- **使用系统默认（直接解压）**：保持 macOS 的默认行为；关闭本设置时会恢复启用前的默认打开方式。
+- **在 ArchiveX 中打开预览**：把 ZIP、7Z、RAR、TAR、GZ、BZ2、XZ 等压缩包的默认打开方式设为 ArchiveX。之后在 Finder 中双击压缩包会直接打开预览窗口，而不是立刻解压。
+
+说明：
+
+- 只修改“双击时用哪个应用打开”，不会修改压缩包内容，也不会自动解压。
+- DMG、ISO、EPUB、JAR 等系统已有专用打开方式的格式不受影响。
+- 设置页会显示当前 ZIP 的默认打开方式；如果被其他应用或系统设置改掉，重新选择一次即可恢复。
+
+![双击压缩包设置](Docs/archivex-double-click.png)
+
 ### 创建压缩包
 
 - 支持 ZIP、7Z、TAR、TAR.GZ、TAR.BZ2、TAR.XZ。
@@ -78,7 +93,7 @@ ArchiveX 是一款为 macOS 原生开发的双入口解压缩工具：
   - 系统通知
   - 失败时始终弹出错误窗口，不受成功提示设置影响
 - **Windows**：默认旧版 Windows 自带解压兼容 ZIP、压缩前 Windows 非法文件名检测。
-- **Finder**：查看 Finder 扩展状态、修复 Finder 集成、打开系统扩展设置。
+- **Finder**：选择双击压缩包时的行为（系统默认解压 / ArchiveX 打开预览）、查看 Finder 扩展状态、修复 Finder 集成、打开系统扩展设置。
 
 ![ArchiveX 设置](Docs/archivex-settings.png)
 
@@ -202,6 +217,7 @@ Finder 会在重新启动后加载扩展。扩展的状态可以在 ArchiveX 欢
 
 ### Finder
 
+- 双击压缩包：取决于设置；默认由系统直接解压，开启“在 ArchiveX 中打开预览”后会打开预览窗口。
 - 右键单击一个压缩包：选择“预览压缩包内容…”打开预览窗口；或使用“解压到”直接解压。
 - 右键单击普通文件/文件夹：使用“压缩为”生成压缩包。
 - 右键单击桌面空白处：选择“新建压缩包…”打开主程序并选择要压缩的项目。
@@ -238,6 +254,7 @@ ArchiveX/
 │   │   ├── MainWindowController.swift
 │   │   ├── ArchiveBrowserViewController.swift
 │   │   ├── ArchiveEngine.swift  # 7-Zip 进程封装与输出解析
+│   │   ├── ArchiveDefaultHandler.swift # 压缩包双击默认打开方式
 │   │   ├── JobCenter.swift      # 解压/压缩任务与进度窗口
 │   │   ├── CompressionOptionsWindowController.swift
 │   │   ├── PreviewWindowController.swift
@@ -296,6 +313,8 @@ build/ArchiveX.app/Contents/MacOS/ArchiveX --list Samples/设计资料.zip
 build/ArchiveX.app/Contents/MacOS/ArchiveX --test Samples/设计资料.zip
 build/ArchiveX.app/Contents/MacOS/ArchiveX --extract Samples/设计资料.zip /tmp/out "设计资料/界面稿"
 build/ArchiveX.app/Contents/MacOS/ArchiveX --compress sevenZip /tmp/out.7z SomeFolder
+build/ArchiveX.app/Contents/MacOS/ArchiveX --double-click-status
+build/ArchiveX.app/Contents/MacOS/ArchiveX --set-double-click preview   # 测试后可用 system 恢复
 ```
 
 应用内截图（用于文档）：
@@ -316,6 +335,8 @@ build/ArchiveX.app/Contents/MacOS/ArchiveX --screenshot Samples/设计资料.zip
 - 首次访问桌面、文稿或下载目录时，macOS 仍可能询问“文件与文件夹”访问权限；这是读取压缩包/写入解压结果所需的权限，与“访问其他 App 的数据”不同。
 - 7-Zip 的密码通过命令行参数传给子进程；密码不会写入配置文件，但在操作进行的数秒内，本机进程列表可能看到该参数。对密码安全有更高要求时，建议后续改用专用 helper 并通过管道传递。
 - Finder 扩展依赖系统“Finder 扩展”开关；某些企业 MDM 配置可能禁止用户启用第三方 Finder 扩展。
+- 双击预览依赖 macOS 的默认打开方式；如果通过“显示简介 → 打开方式”或其他工具改掉，需要在设置中重新选择一次。
+- 如果直接把 ArchiveX 拖到废纸篓，建议先在设置中关闭“在 ArchiveX 中打开预览”，否则压缩包的默认打开方式可能指向已删除的应用；使用 `scripts/uninstall.sh` 会自动恢复。
 - 安装脚本会重启 Finder，以便新扩展立即加载；这会短暂关闭所有 Finder 窗口。
 
 ---

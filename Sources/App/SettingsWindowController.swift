@@ -130,13 +130,14 @@ class SettingsPaneViewController: NSViewController {
         contentStack.setCustomSpacing(7, after: box)
     }
 
+    @discardableResult
     func addPopupRow(
         title: String,
         detail: String?,
         options: [String],
         selectedIndex: Int,
         onChange: @escaping (Int) -> Void
-    ) {
+    ) -> NSPopUpButton {
         let row = NSView()
         let popup = NSPopUpButton()
         popup.addItems(withTitles: options)
@@ -162,6 +163,7 @@ class SettingsPaneViewController: NSViewController {
         row.heightAnchor.constraint(greaterThanOrEqualToConstant: 38).isActive = true
         contentStack.addArrangedSubview(row)
         row.widthAnchor.constraint(equalTo: contentStack.widthAnchor).isActive = true
+        return popup
     }
 
     func addCheckbox(
@@ -269,12 +271,15 @@ class SettingsPaneViewController: NSViewController {
     private func makeLabelStack(title: String, detail: String?) -> NSStackView {
         var views: [NSView] = [UI.label(title, font: .systemFont(ofSize: 13))]
         if let detail, !detail.isEmpty {
-            views.append(UI.label(detail, font: .systemFont(ofSize: 11.5), color: .secondaryLabelColor, maximumLines: 2))
+            let detailLabel = UI.label(detail, font: .systemFont(ofSize: 11.5), color: .secondaryLabelColor, maximumLines: 2)
+            detailLabel.preferredMaxLayoutWidth = 410
+            views.append(detailLabel)
         }
         let stack = NSStackView(views: views)
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 2
+        stack.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         return stack
     }
 
@@ -366,9 +371,18 @@ final class GeneralSettingsPane: SettingsPaneViewController {
         addCustomView(formatNote)
 
         addButtonRow("恢复默认设置", symbol: "arrow.counterclockwise") {
+            let shouldRestoreArchiveHandler = AppSettings.archiveDoubleClickAction == .openPreview
             AppSettings.reset()
-            DispatchQueue.main.async {
-                SettingsWindowController.shared.reloadPanes()
+            if shouldRestoreArchiveHandler {
+                ArchiveDefaultHandler.restoreSystemDefault { _ in
+                    DispatchQueue.main.async {
+                        SettingsWindowController.shared.reloadPanes()
+                    }
+                }
+            } else {
+                DispatchQueue.main.async {
+                    SettingsWindowController.shared.reloadPanes()
+                }
             }
         }
     }
@@ -559,10 +573,13 @@ final class FinderSettingsPane: SettingsPaneViewController {
     private let statusIcon = NSImageView()
     private let statusTitle = NSTextField(labelWithString: "")
     private let statusDetail = NSTextField(labelWithString: "")
+    private let doubleClickActions = ArchiveDoubleClickAction.allCases
+    private var doubleClickPopup = NSPopUpButton()
+    private let doubleClickStatus = NSTextField(labelWithString: "")
 
     override func loadView() {
         super.loadView()
-        addHeader(title: "Finder 集成", subtitle: "右键菜单、解压和压缩操作的状态与修复。")
+        addHeader(title: "Finder 集成", subtitle: "双击打开方式、右键菜单和解压/压缩操作的状态与修复。")
 
         let card = NSView()
         card.wantsLayer = true
@@ -620,6 +637,34 @@ final class FinderSettingsPane: SettingsPaneViewController {
         note.preferredMaxLayoutWidth = 600
         addCustomView(note)
 
+        addSeparator()
+        addSection("双击压缩包")
+
+        doubleClickPopup = addPopupRow(
+            title: "双击压缩包时",
+            detail: "macOS 默认会调用“归档实用工具”直接解压。选择“在 ArchiveX 中打开预览”会把压缩包的默认打开方式改为 ArchiveX，双击时先预览内容，不直接解压。",
+            options: doubleClickActions.map(\.displayName),
+            selectedIndex: doubleClickActions.firstIndex(of: AppSettings.archiveDoubleClickAction) ?? 0
+        ) { [weak self] index in
+            self?.doubleClickActionChanged(index)
+        }
+
+        doubleClickStatus.translatesAutoresizingMaskIntoConstraints = false
+        doubleClickStatus.font = .systemFont(ofSize: 11.5)
+        doubleClickStatus.textColor = .secondaryLabelColor
+        doubleClickStatus.maximumNumberOfLines = 2
+        doubleClickStatus.lineBreakMode = .byWordWrapping
+        addCustomView(doubleClickStatus)
+
+        let doubleClickNote = UI.label(
+            "只调整 ZIP、7Z、RAR、TAR、GZ 等压缩包的默认打开方式；DMG、ISO、EPUB、JAR 仍由系统应用打开。关闭后会恢复启用前的默认打开方式。",
+            font: .systemFont(ofSize: 11.5),
+            color: .secondaryLabelColor,
+            maximumLines: 3
+        )
+        doubleClickNote.preferredMaxLayoutWidth = 600
+        addCustomView(doubleClickNote)
+
         refreshStatus()
         NotificationCenter.default.addObserver(
             self,
@@ -638,6 +683,8 @@ final class FinderSettingsPane: SettingsPaneViewController {
     }
 
     private func refreshStatus() {
+        refreshDoubleClickStatus()
+
         let enabled = FinderExtensionManager.isEnabled
         if enabled {
             statusIcon.image = UI.symbol("checkmark.circle.fill", size: 23, weight: .medium)
@@ -649,6 +696,73 @@ final class FinderSettingsPane: SettingsPaneViewController {
             statusIcon.contentTintColor = .systemOrange
             statusTitle.stringValue = "Finder 右键菜单未启用"
             statusDetail.stringValue = "请点击“修复 Finder 集成”，然后在系统设置的 Finder 扩展中勾选 ArchiveX。"
+        }
+    }
+
+    private func refreshDoubleClickStatus() {
+        guard let target = ArchiveDefaultHandler.primaryTarget else {
+            doubleClickStatus.stringValue = ""
+            return
+        }
+
+        let isArchiveX = ArchiveDefaultHandler.isArchiveXDefault(for: target.type)
+        let currentName = ArchiveDefaultHandler.currentDefaultName(for: target.type)
+        let desired = AppSettings.archiveDoubleClickAction
+
+        if desired == .openPreview, isArchiveX {
+            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：ArchiveX（打开预览）"
+            doubleClickStatus.textColor = .secondaryLabelColor
+        } else if desired == .openPreview {
+            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：\(currentName)。设置尚未生效，请先选择其他选项，再选回“在 ArchiveX 中打开预览”。"
+            doubleClickStatus.textColor = .systemOrange
+        } else if isArchiveX {
+            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：ArchiveX。若希望由系统直接解压，请在 Finder 的“显示简介 → 打开方式”中选择“归档实用工具”。"
+            doubleClickStatus.textColor = .systemOrange
+        } else {
+            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：\(currentName)（系统直接解压）"
+            doubleClickStatus.textColor = .secondaryLabelColor
+        }
+    }
+
+    private func doubleClickActionChanged(_ index: Int) {
+        let action = doubleClickActions[min(max(0, index), doubleClickActions.count - 1)]
+        doubleClickPopup.isEnabled = false
+
+        switch action {
+        case .openPreview:
+            ArchiveDefaultHandler.applyPreviewDefault { [weak self] result in
+                guard result.failures.isEmpty else {
+                    ArchiveDefaultHandler.restoreSystemDefault { [weak self] _ in
+                        AppSettings.archiveDoubleClickAction = .systemDefault
+                        self?.doubleClickPopup.selectItem(at: 0)
+                        self?.doubleClickPopup.isEnabled = true
+                        self?.refreshDoubleClickStatus()
+                        Alert.show(
+                            title: "无法设为默认打开方式",
+                            message: "以下格式没有设置成功：\n" + result.failures.joined(separator: "\n"),
+                            window: self?.view.window
+                        )
+                    }
+                    return
+                }
+                AppSettings.archiveDoubleClickAction = .openPreview
+                self?.doubleClickPopup.isEnabled = true
+                self?.refreshDoubleClickStatus()
+            }
+
+        case .systemDefault:
+            ArchiveDefaultHandler.restoreSystemDefault { [weak self] result in
+                AppSettings.archiveDoubleClickAction = .systemDefault
+                self?.doubleClickPopup.isEnabled = true
+                self?.refreshDoubleClickStatus()
+                if !result.failures.isEmpty {
+                    Alert.show(
+                        title: "无法完全恢复系统默认",
+                        message: "以下格式没有恢复成功：\n" + result.failures.joined(separator: "\n"),
+                        window: self?.view.window
+                    )
+                }
+            }
         }
     }
 }

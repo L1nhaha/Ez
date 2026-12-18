@@ -84,6 +84,32 @@ private func runDiagnosticsIfRequested() -> Bool {
         }
     }
 
+    if arguments.contains("--double-click-status") {
+        for line in ArchiveDefaultHandler.statusLines() {
+            print(line)
+        }
+        exit(0)
+    }
+
+    if let index = arguments.firstIndex(of: "--set-double-click"), index + 1 < arguments.count {
+        let value = arguments[index + 1]
+        let completion: (ArchiveDefaultHandler.Result) -> Void = { result in
+            print("changed=\(result.changed.count) skipped=\(result.skipped.count) failures=\(result.failures.count)")
+            for failure in result.failures { print("FAIL \(failure)") }
+            exit(result.failures.isEmpty ? 0 : 2)
+        }
+        switch value {
+        case "preview":
+            ArchiveDefaultHandler.applyPreviewDefault(completion: completion)
+        case "system":
+            ArchiveDefaultHandler.restoreSystemDefault(completion: completion)
+        default:
+            fputs("usage: --set-double-click preview|system\n", stderr)
+            exit(2)
+        }
+        dispatchMain()
+    }
+
     return false
 }
 

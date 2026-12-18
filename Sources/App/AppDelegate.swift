@@ -307,6 +307,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         alert.messageText = "ArchiveX 使用说明"
         alert.informativeText = """
         • 在 Finder 中右键点击压缩包：选择“预览压缩包内容…”可打开预览窗口。
+        • 在 设置 → Finder → 双击压缩包 中，可选择双击时由系统直接解压，或用 ArchiveX 打开预览。
         • 右键“解压到”二级菜单可把全部内容解压到桌面、文稿、下载或指定位置。
         • 在预览窗口中展开目录，选择需要的文件或文件夹，再点击工具栏“解压”。
         • 选中单个文件后按空格键或点击“预览”，可以用快速预览查看内容。
