@@ -401,7 +401,7 @@ final class JobCenter {
         case .system:
             job.update(title: title, detail: "正在发送系统通知…", progress: nil)
             NotificationManager.shared.postSuccess(
-                title: "Ez · \(title)",
+                title: "Ez易压 · \(title)",
                 body: detail,
                 revealURL: revealURL
             ) { [weak job] delivered in

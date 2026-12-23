@@ -486,10 +486,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     @objc private func showHelpAction() {
         let alert = NSAlert()
-        alert.messageText = "Ez 使用说明"
+        alert.messageText = "Ez易压 使用说明"
         alert.informativeText = """
         • 在 Finder 中右键点击压缩包：选择“预览压缩包内容…”可打开预览窗口。
-        • 在 设置 → Finder → 双击压缩包 中，可选择双击时由系统直接解压，或用 Ez 打开预览。
+        • 在 设置 → Finder → 双击压缩包 中，可选择双击时由系统直接解压，或用 Ez易压打开预览。
         • 右键“解压到”二级菜单可把全部内容解压到桌面、文稿、下载或指定位置。
         • 在预览窗口中展开目录，选择需要的文件或文件夹，再点击工具栏“解压”。
         • 选中单个文件后按空格键或点击“预览”，可以用快速预览查看内容。
@@ -498,7 +498,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         • 已打开一个压缩包后，再打开另一个会按“设置 → 通用 → 打开新压缩包时”新建标签页或独立窗口。
         • 选择普通文件或文件夹后右键，可使用“压缩为”二级菜单创建 ZIP 或 7Z。
 
-        Ez 使用内置的 7-Zip 引擎，支持 ZIP、7Z、RAR、TAR、GZ、BZ2、XZ、DMG 等常见格式。
+        Ez易压使用内置的 7-Zip 引擎，支持 ZIP、7Z、RAR、TAR、GZ、BZ2、XZ、DMG 等常见格式。
         """
         alert.alertStyle = .informational
         alert.addButton(withTitle: "好")
@@ -531,9 +531,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
         let appMenuItem = NSMenuItem()
         mainMenu.addItem(appMenuItem)
-        let appMenu = NSMenu(title: "Ez")
+        let appMenu = NSMenu(title: "Ez易压")
         appMenuItem.submenu = appMenu
-        appMenu.addItem(withTitle: "关于 Ez", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: "关于 Ez易压", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
         let settings = NSMenuItem(title: "设置…", action: #selector(showSettingsAction), keyEquivalent: ",")
         settings.target = self
@@ -546,13 +546,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         finderSettings.target = self
         appMenu.addItem(finderSettings)
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "隐藏 Ez", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "隐藏 Ez易压", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthers = NSMenuItem(title: "隐藏其他", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         appMenu.addItem(hideOthers)
         appMenu.addItem(withTitle: "显示全部", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "退出 Ez", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "退出 Ez易压", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let fileMenuItem = NSMenuItem()
         mainMenu.addItem(fileMenuItem)
@@ -632,7 +632,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         mainMenu.addItem(helpMenuItem)
         let helpMenu = NSMenu(title: "帮助")
         helpMenuItem.submenu = helpMenu
-        let help = NSMenuItem(title: "Ez 使用说明", action: #selector(showHelpAction), keyEquivalent: "?")
+        let help = NSMenuItem(title: "Ez易压 使用说明", action: #selector(showHelpAction), keyEquivalent: "?")
         help.target = self
         helpMenu.addItem(help)
         NSApp.helpMenu = helpMenu

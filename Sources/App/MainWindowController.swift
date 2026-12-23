@@ -27,7 +27,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             backing: .buffered,
             defer: false
         )
-        window.title = "Ez"
+        window.title = "Ez易压"
         window.minSize = NSSize(width: 920, height: 600)
         window.tabbingMode = .preferred
         window.tabbingIdentifier = "EzArchiveWindow"
@@ -91,7 +91,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             self?.performExtraction(request: request, mode: .choose)
         }
         content.onError = { [weak self] message in
-            Alert.show(title: "Ez", message: message, window: self?.window)
+            Alert.show(title: "Ez易压", message: message, window: self?.window)
         }
         content.onArchiveLoaded = { [weak self] snapshot in
             self?.sidebar.clearSelection()
@@ -153,7 +153,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         guard ArchiveFormat.isArchive(url) else {
             Alert.show(
                 title: "不支持的格式",
-                message: "“\(url.lastPathComponent)”不是 Ez 能识别的压缩包。",
+                message: "“\(url.lastPathComponent)”不是 Ez易压能识别的压缩包。",
                 window: window
             )
             return
@@ -300,11 +300,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
                 window?.representedURL = content.rootArchiveURL ?? snapshot.url
             }
         case .library:
-            window?.title = content.libraryFolderURL.map(UserFolderName.displayName(for:)) ?? "Ez"
+            window?.title = content.libraryFolderURL.map(UserFolderName.displayName(for:)) ?? "Ez易压"
             window?.subtitle = content.libraryFolderURL?.path ?? ""
             window?.representedURL = content.libraryFolderURL
         case .welcome:
-            window?.title = "Ez"
+            window?.title = "Ez易压"
             window?.subtitle = "预览、选择、解压"
             window?.representedURL = nil
         }
@@ -436,7 +436,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             let item = NSToolbarItem(itemIdentifier: itemIdentifier)
             item.label = "设置"
             item.paletteLabel = "设置"
-            item.toolTip = "打开 Ez 设置"
+            item.toolTip = "打开 Ez易压设置"
             item.image = UI.symbol("gearshape", size: 18)
             item.target = self
             item.action = #selector(settingsToolbarTapped)

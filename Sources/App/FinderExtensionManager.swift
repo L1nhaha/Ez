@@ -19,7 +19,7 @@ enum FinderExtensionManager {
         if isEnabled {
             Alert.show(
                 title: "Finder 右键菜单已启用",
-                message: "在 Finder 中选择文件后右键，就能看到 Ez 的“解压到”和“压缩为”菜单。",
+                message: "在 Finder 中选择文件后右键，就能看到 Ez易压的“解压到”和“压缩为”菜单。",
                 style: .informational,
                 window: presentingWindow
             )
@@ -35,12 +35,12 @@ enum FinderExtensionManager {
         let alert = NSAlert()
         alert.messageText = "启用 Finder 右键菜单"
         alert.informativeText = """
-        Ez 已尝试注册 Finder 扩展。
+        Ez易压已尝试注册 Finder 扩展。
 
         如果 Finder 中还没有出现菜单，请打开：
-        系统设置 → 通用 → 登录项与扩展 → Finder 扩展，然后勾选 Ez。
+        系统设置 → 通用 → 登录项与扩展 → Finder 扩展，然后勾选 Ez易压 Finder。
 
-        启用后无需打开 Ez，即可在 Finder 右键菜单中直接预览、解压或压缩。
+        启用后无需打开 Ez易压，即可在 Finder 右键菜单中直接预览、解压或压缩。
         """
         alert.alertStyle = .informational
         alert.addButton(withTitle: "打开系统设置")
@@ -60,7 +60,7 @@ enum FinderExtensionManager {
         guard let appexURL, FileManager.default.fileExists(atPath: appexURL.path) else {
             Alert.show(
                 title: "找不到 Finder 扩展",
-                message: "当前应用包中缺少 EzFinder.appex，请重新安装 Ez。",
+                message: "当前应用包中缺少 EzFinder.appex，请重新安装 Ez易压。",
                 window: presentingWindow
             )
             return

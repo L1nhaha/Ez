@@ -2,8 +2,9 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUILT="$ROOT/build/Ez.app"
-DEST="$HOME/Applications/Ez.app"
+BUILT="$ROOT/build/Ez易压.app"
+DEST="$HOME/Applications/Ez易压.app"
+PREVIOUS_DEST="$HOME/Applications/Ez.app"
 LEGACY_DEST="$HOME/Applications/ArchiveX.app"
 APPEX_NAME="EzFinder.appex"
 
@@ -17,9 +18,11 @@ if [[ ! -d "$BUILT" ]]; then
 fi
 
 echo "==> Stopping a running copy"
+pkill -x "Ez易压" >/dev/null 2>&1 || true
 pkill -x Ez >/dev/null 2>&1 || true
 pkill -x ArchiveX >/dev/null 2>&1 || true
 sleep 0.6
+pkill -9 -x "Ez易压" >/dev/null 2>&1 || true
 pkill -9 -x Ez >/dev/null 2>&1 || true
 pkill -9 -x ArchiveX >/dev/null 2>&1 || true
 
@@ -28,6 +31,15 @@ mkdir -p "$HOME/Applications"
 rm -rf "$DEST"
 ditto "$BUILT" "$DEST"
 xattr -dr com.apple.quarantine "$DEST" >/dev/null 2>&1 || true
+
+if [[ -d "$PREVIOUS_DEST" ]]; then
+    echo "==> Removing previous Ez installation"
+    PREVIOUS_APPEX="$PREVIOUS_DEST/Contents/PlugIns/$APPEX_NAME"
+    if [[ -d "$PREVIOUS_APPEX" ]]; then
+        /usr/bin/pluginkit -r "$PREVIOUS_APPEX" >/dev/null 2>&1 || true
+    fi
+    rm -rf "$PREVIOUS_DEST"
+fi
 
 if [[ -d "$LEGACY_DEST" ]]; then
     echo "==> Removing previous ArchiveX installation"
@@ -40,7 +52,7 @@ fi
 
 echo "==> Registering Finder extension"
 APPEX="$DEST/Contents/PlugIns/$APPEX_NAME"
-STALE_APPEX="$ROOT/build/Ez.app/Contents/PlugIns/$APPEX_NAME"
+STALE_APPEX="$ROOT/build/Ez易压.app/Contents/PlugIns/$APPEX_NAME"
 if [[ -d "$STALE_APPEX" && "$STALE_APPEX" != "$APPEX" ]]; then
     /usr/bin/pluginkit -r "$STALE_APPEX" >/dev/null 2>&1 || true
 fi
@@ -53,15 +65,15 @@ if [[ -d "$APPEX" ]]; then
     open "$HOME" >/dev/null 2>&1 || true
 fi
 
-echo "==> Launching Ez"
+echo "==> Launching Ez易压"
 open "$DEST"
 
 cat <<'EOF'
 
-Ez 已安装到 ~/Applications。
+Ez易压已安装到 ~/Applications。
 
 如果 Finder 右键菜单没有出现，请打开：
-  系统设置 → 通用 → 登录项与扩展 → Finder 扩展 → 勾选 Ez
+  系统设置 → 通用 → 登录项与扩展 → Finder 扩展 → 勾选 Ez易压 Finder
 
-也可以打开 Ez，点击欢迎页中的“去启用…”按钮。
+也可以打开 Ez易压，点击欢迎页中的“去启用…”按钮。
 EOF

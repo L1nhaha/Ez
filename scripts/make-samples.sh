@@ -12,10 +12,10 @@ rm -f "$OUT/设计资料.zip" "$OUT/项目备份.7z" "$OUT/项目备份.tar.gz" 
 mkdir -p "$OUT"
 
 cat > "$WORK/设计资料/说明.txt" <<'EOF'
-Ez 示例压缩包
+Ez易压示例压缩包
 ===================
 
-这个压缩包里包含多层文件夹，可以在 Ez 预览窗口中展开查看。
+这个压缩包里包含多层文件夹，可以在 Ez易压预览窗口中展开查看。
 
 - 选择「界面稿」文件夹后点击“解压”，只会解压这个文件夹。
 - 选中单个文件后按空格，可用快速预览查看内容。
@@ -38,7 +38,7 @@ cat > "$WORK/设计资料/界面稿/按钮文案.txt" <<'EOF'
 EOF
 
 cat > "$WORK/设计资料/字体/授权说明.txt" <<'EOF'
-此示例文件用于演示 Ez 的目录树与选择性解压功能。
+此示例文件用于演示 Ez易压的目录树与选择性解压功能。
 EOF
 
 python3 - "$WORK/设计资料/界面稿/预览示意图.png" <<'PY'
@@ -71,7 +71,7 @@ EOF
 
 cat > "$WORK/项目备份/源代码/main.swift" <<'EOF'
 import Foundation
-print("Hello, Ez")
+print("Hello, Ez易压")
 EOF
 
 cat > "$WORK/项目备份/源代码/Archive.swift" <<'EOF'

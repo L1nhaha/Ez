@@ -213,7 +213,7 @@ final class WelcomeViewController: NSViewController {
         finderStatusIcon.image = UI.symbol("exclamationmark.triangle.fill", size: 20, weight: .medium)
         finderStatusIcon.contentTintColor = .systemOrange
         finderStatusTitle.stringValue = "启用 Finder 右键菜单"
-        finderStatusDetail.stringValue = "启用后无需打开 Ez，即可在 Finder 中直接预览或解压。"
+        finderStatusDetail.stringValue = "启用后无需打开 Ez易压，即可在 Finder 中直接预览或解压。"
         finderStatusButton.isHidden = false
         finderStatusButton.title = "去启用…"
         dismissFinderButton.isHidden = false

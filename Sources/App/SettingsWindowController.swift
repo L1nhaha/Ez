@@ -12,7 +12,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "Ez 设置"
+        window.title = "Ez易压 设置"
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         window.toolbarStyle = .preference
@@ -38,7 +38,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         addTab(title: "元数据", symbol: "eraser", viewController: CrossPlatformSettingsPane())
         addTab(title: "通知", symbol: "bell", viewController: NotificationSettingsPane())
         addTab(title: "Windows", symbol: "pc", viewController: WindowsSettingsPane())
-        addTab(title: "Finder", image: finderTabIcon(), viewController: FinderSettingsPane())
+        addTab(title: "Finder", symbol: "face.smiling", viewController: FinderSettingsPane())
     }
 
     func reloadPanes() {
@@ -47,26 +47,15 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         tabs.selectedTabViewItemIndex = min(max(0, selected), max(0, tabs.tabViewItems.count - 1))
     }
 
-    private func addTab(
-        title: String,
-        symbol: String? = nil,
-        image: NSImage? = nil,
-        viewController: NSViewController
-    ) {
+    private func addTab(title: String, symbol: String, viewController: NSViewController) {
         let item = NSTabViewItem(viewController: viewController)
         item.label = title
-        item.image = image ?? symbol.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: title) }
+        let configuration = NSImage.SymbolConfiguration(pointSize: 18, weight: .regular)
+        let icon = NSImage(systemSymbolName: symbol, accessibilityDescription: title)?
+            .withSymbolConfiguration(configuration)
+        icon?.isTemplate = true
+        item.image = icon
         tabs.addTabViewItem(item)
-    }
-
-    private func finderTabIcon() -> NSImage? {
-        let finderURL = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
-        guard let icon = NSWorkspace.shared.icon(forFile: finderURL.path).copy() as? NSImage else {
-            return NSImage(systemSymbolName: "folder", accessibilityDescription: "Finder")
-        }
-        icon.size = NSSize(width: 18, height: 18)
-        icon.isTemplate = false
-        return icon
     }
 
     func show() {
@@ -317,7 +306,7 @@ class SettingsPaneViewController: NSViewController {
 final class GeneralSettingsPane: SettingsPaneViewController {
     override func loadView() {
         super.loadView()
-        addHeader(title: "通用", subtitle: "设置 Ez 的默认压缩参数和解压行为。")
+        addHeader(title: "通用", subtitle: "设置 Ez易压的默认压缩参数和解压行为。")
 
         addSection("压缩")
         let formats: [(String, ArchiveFormat)] = [
@@ -390,7 +379,7 @@ final class GeneralSettingsPane: SettingsPaneViewController {
         addSeparator()
         addSection("格式支持")
         let formatNote = UI.label(
-            "可创建：ZIP、7Z、TAR、TAR.GZ、TAR.BZ2、TAR.XZ。\n可解压/预览：以上格式，以及 RAR、GZ、BZ2、XZ、ZST、CAB、ISO、DMG 等。\nRAR 是专有格式，Ez 支持解压和预览，但不支持创建。",
+            "可创建：ZIP、7Z、TAR、TAR.GZ、TAR.BZ2、TAR.XZ。\n可解压/预览：以上格式，以及 RAR、GZ、BZ2、XZ、ZST、CAB、ISO、DMG 等。\nRAR 是专有格式，Ez易压支持解压和预览，但不支持创建。",
             font: .systemFont(ofSize: 11.5),
             color: .secondaryLabelColor,
             maximumLines: 4
@@ -443,7 +432,7 @@ final class CrossPlatformSettingsPane: SettingsPaneViewController {
 
         addSection("说明")
         let note = UI.label(
-            "此设置只影响 Ez 新建的压缩包，以及 Ez 中的预览和解压操作；不会修改磁盘上已有的压缩包。",
+            "此设置只影响 Ez易压新建的压缩包，以及 Ez易压中的预览和解压操作；不会修改磁盘上已有的压缩包。",
             font: .systemFont(ofSize: 11.5),
             color: .secondaryLabelColor,
             maximumLines: 4
@@ -495,7 +484,7 @@ final class NotificationSettingsPane: SettingsPaneViewController {
 
         addInfoBox(
             title: "失败时",
-            lines: ["解压或压缩失败时，Ez 始终弹出错误窗口，不受上面的成功提示设置影响。"]
+            lines: ["解压或压缩失败时，Ez易压始终弹出错误窗口，不受上面的成功提示设置影响。"]
         )
 
         addSeparator()
@@ -657,7 +646,7 @@ final class FinderSettingsPane: SettingsPaneViewController {
         }
 
         let note = UI.label(
-            "在 Finder 中右键点击压缩包或普通文件，即可看到 Ez 的二级菜单。若菜单未出现，点击“修复 Finder 集成”，必要时重启 Finder。",
+            "在 Finder 中右键点击压缩包或普通文件，即可看到 Ez易压的二级菜单。若菜单未出现，点击“修复 Finder 集成”，必要时重启 Finder。",
             font: .systemFont(ofSize: 11.5),
             color: .secondaryLabelColor,
             maximumLines: 4
@@ -670,7 +659,7 @@ final class FinderSettingsPane: SettingsPaneViewController {
 
         doubleClickPopup = addPopupRow(
             title: "双击压缩包时",
-            detail: "macOS 默认会调用“归档实用工具”直接解压。选择“在 Ez 中打开预览”会把压缩包的默认打开方式改为 Ez，双击时先预览内容，不直接解压。",
+            detail: "macOS 默认会调用“归档实用工具”直接解压。选择“在 Ez易压中打开预览”会把压缩包的默认打开方式改为 Ez易压，双击时先预览内容，不直接解压。",
             options: doubleClickActions.map(\.displayName),
             selectedIndex: doubleClickActions.firstIndex(of: AppSettings.archiveDoubleClickAction) ?? 0
         ) { [weak self] index in
@@ -718,12 +707,12 @@ final class FinderSettingsPane: SettingsPaneViewController {
             statusIcon.image = UI.symbol("checkmark.circle.fill", size: 23, weight: .medium)
             statusIcon.contentTintColor = .systemGreen
             statusTitle.stringValue = "Finder 右键菜单已启用"
-            statusDetail.stringValue = "在 Finder 中选择文件后右键，就可以使用 Ez 的预览、解压和压缩功能。"
+            statusDetail.stringValue = "在 Finder 中选择文件后右键，就可以使用 Ez易压的预览、解压和压缩功能。"
         } else {
             statusIcon.image = UI.symbol("exclamationmark.triangle.fill", size: 21, weight: .medium)
             statusIcon.contentTintColor = .systemOrange
             statusTitle.stringValue = "Finder 右键菜单未启用"
-            statusDetail.stringValue = "请点击“修复 Finder 集成”，然后在系统设置的 Finder 扩展中勾选 Ez。"
+            statusDetail.stringValue = "请点击“修复 Finder 集成”，然后在系统设置的 Finder 扩展中勾选 Ez易压 Finder。"
         }
     }
 
@@ -738,13 +727,13 @@ final class FinderSettingsPane: SettingsPaneViewController {
         let desired = AppSettings.archiveDoubleClickAction
 
         if desired == .openPreview, isEz {
-            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：Ez（打开预览）"
+            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：Ez易压（打开预览）"
             doubleClickStatus.textColor = .secondaryLabelColor
         } else if desired == .openPreview {
-            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：\(currentName)。设置尚未生效，请先选择其他选项，再选回“在 Ez 中打开预览”。"
+            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：\(currentName)。设置尚未生效，请先选择其他选项，再选回“在 Ez易压中打开预览”。"
             doubleClickStatus.textColor = .systemOrange
         } else if isEz {
-            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：Ez。若希望由系统直接解压，请在 Finder 的“显示简介 → 打开方式”中选择“归档实用工具”。"
+            doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：Ez易压。若希望由系统直接解压，请在 Finder 的“显示简介 → 打开方式”中选择“归档实用工具”。"
             doubleClickStatus.textColor = .systemOrange
         } else {
             doubleClickStatus.stringValue = "当前 ZIP 双击打开方式：\(currentName)（系统直接解压）"

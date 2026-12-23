@@ -92,7 +92,7 @@ enum ArchiveDefaultHandler {
     }
 
     static func displayName(for url: URL) -> String {
-        if isEz(url) { return "Ez" }
+        if isEz(url) { return "Ez易压" }
         var localized = FileManager.default.displayName(atPath: url.path)
         if localized.hasSuffix(".app") {
             localized = String(localized.dropLast(4))

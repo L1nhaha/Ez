@@ -41,13 +41,13 @@ final class EzFinderSync: FIFinderSync {
         return "/Users/\(NSUserName())"
     }
 
-    override var toolbarItemName: String { "Ez" }
+    override var toolbarItemName: String { "Ez易压" }
 
-    override var toolbarItemToolTip: String { "Ez：新建压缩包或打开应用" }
+    override var toolbarItemToolTip: String { "Ez易压：新建压缩包或打开应用" }
 
     override var toolbarItemImage: NSImage {
         let configuration = NSImage.SymbolConfiguration(pointSize: 16, weight: .regular)
-        let image = NSImage(systemSymbolName: "archivebox", accessibilityDescription: "Ez")?
+        let image = NSImage(systemSymbolName: "archivebox", accessibilityDescription: "Ez易压")?
             .withSymbolConfiguration(configuration) ?? NSImage(size: NSSize(width: 16, height: 16))
         image.isTemplate = true
         return image
@@ -129,7 +129,7 @@ final class EzFinderSync: FIFinderSync {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.addItem(makeItem(title: "新建压缩包…", imageName: "plus", action: #selector(newArchiveAction(_:))))
-        menu.addItem(makeItem(title: "打开 Ez", imageName: "arrow.up.forward.app", action: #selector(openEz(_:))))
+        menu.addItem(makeItem(title: "打开 Ez易压", imageName: "arrow.up.forward.app", action: #selector(openEz(_:))))
         return menu
     }
 
@@ -345,7 +345,7 @@ final class EzFinderSync: FIFinderSync {
     @objc private func newArchiveAction(_ sender: NSMenuItem) {
         dispatch(
             ArchiveCommand(action: .newArchive, paths: []),
-            failureTitle: "无法打开 Ez"
+            failureTitle: "无法打开 Ez易压"
         )
     }
 

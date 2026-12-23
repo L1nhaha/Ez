@@ -21,7 +21,7 @@ enum ArchiveDoubleClickAction: String, CaseIterable {
     var displayName: String {
         switch self {
         case .systemDefault: return "使用系统默认（直接解压）"
-        case .openPreview: return "在 Ez 中打开预览"
+        case .openPreview: return "在 Ez易压中打开预览"
         }
     }
 }

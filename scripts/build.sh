@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/build"
-APP="$BUILD/Ez.app"
+APP="$BUILD/Ez易压.app"
 APPEX="$APP/Contents/PlugIns/EzFinder.appex"
 CONFIG="${1:-release}"
 CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
@@ -55,7 +55,7 @@ echo "==> Compiling app (Swift $ARCH)"
     -framework UserNotifications \
     "$ROOT"/Sources/Shared/*.swift \
     "$ROOT"/Sources/App/*.swift \
-    -o "$APP/Contents/MacOS/Ez"
+    -o "$APP/Contents/MacOS/Ez易压"
 
 echo "==> Compiling Finder Sync extension"
 "$SWIFTC" \

@@ -64,7 +64,7 @@ enum CommandBridgeError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidCommand: return "命令格式无效。"
-        case .unableToLaunchApp: return "无法启动 Ez。"
+        case .unableToLaunchApp: return "无法启动 Ez易压。"
         case .unableToPrepareCommand: return "无法准备跨进程命令。"
         }
     }

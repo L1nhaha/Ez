@@ -11,7 +11,7 @@ enum ArchiveEngineError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .toolMissing:
-            return "找不到内置的 7-Zip 引擎。请重新构建并安装 Ez。"
+            return "找不到内置的 7-Zip 引擎。请重新构建并安装 Ez易压。"
         case .passwordRequired:
             return "该压缩包需要密码。"
         case .cancelled:
@@ -365,6 +365,7 @@ final class ArchiveEngine {
         let candidates: [URL?] = [
             Bundle.main.url(forResource: "7zz", withExtension: nil),
             Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/7zz"),
+            URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Applications/Ez易压.app/Contents/Resources/7zz"),
             URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Applications/Ez.app/Contents/Resources/7zz")
         ]
         for candidate in candidates {

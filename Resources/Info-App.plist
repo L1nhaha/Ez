@@ -5,9 +5,9 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>zh_CN</string>
     <key>CFBundleDisplayName</key>
-    <string>Ez</string>
+    <string>Ez易压</string>
     <key>CFBundleExecutable</key>
-    <string>Ez</string>
+    <string>Ez易压</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
@@ -20,18 +20,18 @@
         <string>en</string>
     </array>
     <key>CFBundleName</key>
-    <string>Ez</string>
+    <string>Ez易压</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.8.0</string>
+    <string>1.9.0</string>
     <key>CFBundleVersion</key>
-    <string>14</string>
+    <string>15</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
             <key>CFBundleTypeName</key>
-            <string>Ez Command</string>
+            <string>Ez易压 Command</string>
             <key>CFBundleURLName</key>
             <string>com.ez.app.command</string>
             <key>CFBundleURLSchemes</key>
@@ -91,16 +91,16 @@
     <key>NSApplicationSupportsSecureRestorableState</key>
     <true/>
     <key>NSDesktopFolderUsageDescription</key>
-    <string>Ez 需要访问桌面，以解压压缩包或创建新的压缩包。</string>
+    <string>Ez易压需要访问桌面，以解压压缩包或创建新的压缩包。</string>
     <key>NSDocumentsFolderUsageDescription</key>
-    <string>Ez 需要访问文稿，以解压压缩包或创建新的压缩包。</string>
+    <string>Ez易压需要访问文稿，以解压压缩包或创建新的压缩包。</string>
     <key>NSDownloadsFolderUsageDescription</key>
-    <string>Ez 需要访问下载文件夹，以解压压缩包或创建新的压缩包。</string>
+    <string>Ez易压需要访问下载文件夹，以解压压缩包或创建新的压缩包。</string>
     <key>NSRemovableVolumesUsageDescription</key>
-    <string>Ez 需要访问外接磁盘上的压缩包。</string>
+    <string>Ez易压需要访问外接磁盘上的压缩包。</string>
     <key>NSNetworkVolumesUsageDescription</key>
-    <string>Ez 需要访问网络磁盘上的压缩包。</string>
+    <string>Ez易压需要访问网络磁盘上的压缩包。</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2026 Ez. 7-Zip engine © Igor Pavlov, LGPL.</string>
+    <string>Copyright © 2026 Ez易压. 7-Zip engine © Igor Pavlov, LGPL.</string>
 </dict>
 </plist>
