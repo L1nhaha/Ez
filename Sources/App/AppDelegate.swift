@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        ClipboardStaging.shared.prepare()
+
         if let commandIndex = CommandLine.arguments.firstIndex(of: "--handle-command-file"),
            commandIndex + 1 < CommandLine.arguments.count {
             handledExternalCommand = true
@@ -76,6 +78,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                 self.mainWindowController?.captureWindow(to: output)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                     NSApp.terminate(nil)
+                }
+            }
+            return
+        }
+
+        if let nestedIndex = CommandLine.arguments.firstIndex(of: "--screenshot-nested"),
+           nestedIndex + 3 < CommandLine.arguments.count {
+            let archive = URL(fileURLWithPath: CommandLine.arguments[nestedIndex + 1])
+            let entryPath = CommandLine.arguments[nestedIndex + 2]
+            screenshotOutput = URL(fileURLWithPath: CommandLine.arguments[nestedIndex + 3])
+            handledExternalCommand = true
+            let controller = showMainWindow()
+            controller.openArchive(url: archive)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                _ = controller.openNestedArchive(atPath: entryPath)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                    guard let self, let output = self.screenshotOutput else { return }
+                    self.mainWindowController?.captureWindow(to: output)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                        NSApp.terminate(nil)
+                    }
+                }
+            }
+            return
+        }
+
+        if let backIndex = CommandLine.arguments.firstIndex(of: "--screenshot-nested-back"),
+           backIndex + 4 < CommandLine.arguments.count {
+            let archive = URL(fileURLWithPath: CommandLine.arguments[backIndex + 1])
+            let entryPath = CommandLine.arguments[backIndex + 2]
+            let selectedPath = CommandLine.arguments[backIndex + 3]
+            screenshotOutput = URL(fileURLWithPath: CommandLine.arguments[backIndex + 4])
+            handledExternalCommand = true
+            let controller = showMainWindow()
+            controller.openArchive(url: archive)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                _ = controller.selectArchiveEntry(atPath: selectedPath)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                    _ = controller.openNestedArchive(atPath: entryPath)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        controller.navigateBackInArchive()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                            guard let self, let output = self.screenshotOutput else { return }
+                            self.mainWindowController?.captureWindow(to: output)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                                NSApp.terminate(nil)
+                            }
+                        }
+                    }
                 }
             }
             return
@@ -304,16 +355,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     @objc private func showHelpAction() {
         let alert = NSAlert()
-        alert.messageText = "ArchiveX 使用说明"
+        alert.messageText = "Ez 使用说明"
         alert.informativeText = """
         • 在 Finder 中右键点击压缩包：选择“预览压缩包内容…”可打开预览窗口。
-        • 在 设置 → Finder → 双击压缩包 中，可选择双击时由系统直接解压，或用 ArchiveX 打开预览。
+        • 在 设置 → Finder → 双击压缩包 中，可选择双击时由系统直接解压，或用 Ez 打开预览。
         • 右键“解压到”二级菜单可把全部内容解压到桌面、文稿、下载或指定位置。
         • 在预览窗口中展开目录，选择需要的文件或文件夹，再点击工具栏“解压”。
         • 选中单个文件后按空格键或点击“预览”，可以用快速预览查看内容。
+        • 压缩包内的压缩包可以双击进入；用顶部“返回”逐层回到外层。
+        • 右键“复制文件”或按 ⌘C 可把真实文件复制到剪贴板；也可以直接拖到 Finder 或桌面复制。
         • 选择普通文件或文件夹后右键，可使用“压缩为”二级菜单创建 ZIP 或 7Z。
 
-        ArchiveX 使用内置的 7-Zip 引擎，支持 ZIP、7Z、RAR、TAR、GZ、BZ2、XZ、DMG 等常见格式。
+        Ez 使用内置的 7-Zip 引擎，支持 ZIP、7Z、RAR、TAR、GZ、BZ2、XZ、DMG 等常见格式。
         """
         alert.alertStyle = .informational
         alert.addButton(withTitle: "好")
@@ -346,9 +399,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
         let appMenuItem = NSMenuItem()
         mainMenu.addItem(appMenuItem)
-        let appMenu = NSMenu(title: "ArchiveX")
+        let appMenu = NSMenu(title: "Ez")
         appMenuItem.submenu = appMenu
-        appMenu.addItem(withTitle: "关于 ArchiveX", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        appMenu.addItem(withTitle: "关于 Ez", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
         let settings = NSMenuItem(title: "设置…", action: #selector(showSettingsAction), keyEquivalent: ",")
         settings.target = self
@@ -361,13 +414,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         finderSettings.target = self
         appMenu.addItem(finderSettings)
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "隐藏 ArchiveX", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
+        appMenu.addItem(withTitle: "隐藏 Ez", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthers = NSMenuItem(title: "隐藏其他", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthers.keyEquivalentModifierMask = [.command, .option]
         appMenu.addItem(hideOthers)
         appMenu.addItem(withTitle: "显示全部", action: #selector(NSApplication.unhideAllApplications(_:)), keyEquivalent: "")
         appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "退出 ArchiveX", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        appMenu.addItem(withTitle: "退出 Ez", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
 
         let fileMenuItem = NSMenuItem()
         mainMenu.addItem(fileMenuItem)
@@ -447,7 +500,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         mainMenu.addItem(helpMenuItem)
         let helpMenu = NSMenu(title: "帮助")
         helpMenuItem.submenu = helpMenu
-        let help = NSMenuItem(title: "ArchiveX 使用说明", action: #selector(showHelpAction), keyEquivalent: "?")
+        let help = NSMenuItem(title: "Ez 使用说明", action: #selector(showHelpAction), keyEquivalent: "?")
         help.target = self
         helpMenu.addItem(help)
         NSApp.helpMenu = helpMenu

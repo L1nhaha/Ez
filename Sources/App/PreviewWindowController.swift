@@ -35,7 +35,7 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate {
             defer: false
         )
         window.title = displayName
-        window.subtitle = "ArchiveX 快速预览"
+        window.subtitle = "Ez 快速预览"
         window.minSize = NSSize(width: 520, height: 420)
         window.center()
         window.isReleasedWhenClosed = false

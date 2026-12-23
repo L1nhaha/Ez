@@ -5,25 +5,25 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>zh_CN</string>
     <key>CFBundleDisplayName</key>
-    <string>ArchiveX Finder</string>
+    <string>Ez Finder</string>
     <key>CFBundleExecutable</key>
-    <string>ArchiveXFinder</string>
+    <string>EzFinder</string>
     <key>CFBundleIdentifier</key>
     <string>com.archivex.app.finder</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>ArchiveXFinder</string>
+    <string>EzFinder</string>
     <key>CFBundlePackageType</key>
     <string>XPC!</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.5.0</string>
+    <string>1.7.0</string>
     <key>CFBundleSupportedPlatforms</key>
     <array>
         <string>MacOSX</string>
     </array>
     <key>CFBundleVersion</key>
-    <string>11</string>
+    <string>13</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>LSUIElement</key>
@@ -37,7 +37,7 @@
         <key>NSExtensionPointIdentifier</key>
         <string>com.apple.FinderSync</string>
         <key>NSExtensionPrincipalClass</key>
-        <string>ArchiveXFinderSync</string>
+        <string>EzFinderSync</string>
     </dict>
 </dict>
 </plist>

@@ -21,7 +21,7 @@ enum ArchiveDoubleClickAction: String, CaseIterable {
     var displayName: String {
         switch self {
         case .systemDefault: return "使用系统默认（直接解压）"
-        case .openPreview: return "在 ArchiveX 中打开预览"
+        case .openPreview: return "在 Ez 中打开预览"
         }
     }
 }
@@ -42,7 +42,7 @@ enum AppSettings {
         static let previousArchiveDefaultHandlers = "previousArchiveDefaultHandlers"
     }
 
-    static let didChange = Notification.Name("com.archivex.settingsDidChange")
+    static let didChange = Notification.Name("com.ez.settingsDidChange")
     private static let defaults = UserDefaults.standard
 
     static func registerDefaults() {
@@ -154,7 +154,7 @@ enum AppSettings {
         }
     }
 
-    /// Default handlers that were active before ArchiveX took over archive
+    /// Default handlers that were active before Ez took over archive
     /// types, keyed by UTType identifier. Stored as application paths.
     static var previousArchiveDefaultHandlers: [String: String] {
         get { defaults.dictionary(forKey: Key.previousArchiveDefaultHandlers) as? [String: String] ?? [:] }

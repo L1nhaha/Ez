@@ -68,6 +68,7 @@ final class ContentViewController: NSViewController {
     }
 
     var currentSnapshot: ArchiveSnapshot? { hasArchive ? browser.snapshot : nil }
+    var rootArchiveURL: URL? { hasArchive ? browser.rootArchiveURL : nil }
     var hasArchive: Bool { currentMode == .archive && browser.hasArchive }
     var canQuickLook: Bool { hasArchive && browser.canQuickLook }
     var selectedArchiveRequest: BrowserExtractionRequest? { hasArchive ? browser.extractionRequest(all: false) : nil }
@@ -95,8 +96,7 @@ final class ContentViewController: NSViewController {
     }
 
     func reloadArchive() {
-        guard let url = browser.archiveURL else { return }
-        browser.open(url: url, password: browser.password)
+        browser.reloadArchive()
     }
 
     func setSearchQuery(_ query: String) {
@@ -105,6 +105,12 @@ final class ContentViewController: NSViewController {
 
     func quickLook() {
         browser.quickLookSelection()
+    }
+
+    @discardableResult
+    func openNestedArchive(atPath path: String) -> Bool {
+        guard hasArchive else { return false }
+        return browser.openNestedArchive(atPath: path)
     }
 
     private func showOnly(_ visible: NSView) {

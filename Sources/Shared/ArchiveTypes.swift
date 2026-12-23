@@ -1,6 +1,6 @@
 import Foundation
 
-/// Formats that ArchiveX can browse and extract through the bundled 7-Zip engine.
+/// Formats that Ez can browse and extract through the bundled 7-Zip engine.
 enum ArchiveFormat: String, Codable, CaseIterable {
     case zip
     case sevenZip

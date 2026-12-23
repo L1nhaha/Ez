@@ -215,7 +215,7 @@ enum WindowsZip {
 
         let safeNames = plannedNames(for: entries.map(\.name))
         let temporaryURL = archiveURL.deletingLastPathComponent()
-            .appendingPathComponent(".archivex-gbk-\(UUID().uuidString).zip")
+            .appendingPathComponent(".ez-gbk-\(UUID().uuidString).zip")
         manager.createFile(atPath: temporaryURL.path, contents: nil)
         let output = try FileHandle(forWritingTo: temporaryURL)
 

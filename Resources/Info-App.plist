@@ -5,9 +5,9 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>zh_CN</string>
     <key>CFBundleDisplayName</key>
-    <string>ArchiveX</string>
+    <string>Ez</string>
     <key>CFBundleExecutable</key>
-    <string>ArchiveX</string>
+    <string>Ez</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
@@ -20,23 +20,23 @@
         <string>en</string>
     </array>
     <key>CFBundleName</key>
-    <string>ArchiveX</string>
+    <string>Ez</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.5.0</string>
+    <string>1.7.0</string>
     <key>CFBundleVersion</key>
-    <string>11</string>
+    <string>13</string>
     <key>CFBundleURLTypes</key>
     <array>
         <dict>
             <key>CFBundleTypeName</key>
-            <string>ArchiveX Command</string>
+            <string>Ez Command</string>
             <key>CFBundleURLName</key>
-            <string>com.archivex.app.command</string>
+            <string>com.ez.app.command</string>
             <key>CFBundleURLSchemes</key>
             <array>
-                <string>archivex</string>
+                <string>ez</string>
             </array>
         </dict>
     </array>
@@ -91,16 +91,16 @@
     <key>NSApplicationSupportsSecureRestorableState</key>
     <true/>
     <key>NSDesktopFolderUsageDescription</key>
-    <string>ArchiveX 需要访问桌面，以解压压缩包或创建新的压缩包。</string>
+    <string>Ez 需要访问桌面，以解压压缩包或创建新的压缩包。</string>
     <key>NSDocumentsFolderUsageDescription</key>
-    <string>ArchiveX 需要访问文稿，以解压压缩包或创建新的压缩包。</string>
+    <string>Ez 需要访问文稿，以解压压缩包或创建新的压缩包。</string>
     <key>NSDownloadsFolderUsageDescription</key>
-    <string>ArchiveX 需要访问下载文件夹，以解压压缩包或创建新的压缩包。</string>
+    <string>Ez 需要访问下载文件夹，以解压压缩包或创建新的压缩包。</string>
     <key>NSRemovableVolumesUsageDescription</key>
-    <string>ArchiveX 需要访问外接磁盘上的压缩包。</string>
+    <string>Ez 需要访问外接磁盘上的压缩包。</string>
     <key>NSNetworkVolumesUsageDescription</key>
-    <string>ArchiveX 需要访问网络磁盘上的压缩包。</string>
+    <string>Ez 需要访问网络磁盘上的压缩包。</string>
     <key>NSHumanReadableCopyright</key>
-    <string>Copyright © 2026 ArchiveX. 7-Zip engine © Igor Pavlov, LGPL.</string>
+    <string>Copyright © 2026 Ez. 7-Zip engine © Igor Pavlov, LGPL.</string>
 </dict>
 </plist>

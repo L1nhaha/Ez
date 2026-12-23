@@ -285,7 +285,7 @@ final class JobCenter {
             try? FileManager.default.createDirectory(at: destinationBase, withIntermediateDirectories: true)
             let staging = FileName.uniqueURL(
                 in: destinationBase,
-                preferredName: ".archivex-staging-\(UUID().uuidString)",
+                preferredName: ".ez-staging-\(UUID().uuidString)",
                 isDirectory: true
             )
             job.update(
@@ -400,7 +400,7 @@ final class JobCenter {
         case .system:
             job.update(title: title, detail: "正在发送系统通知…", progress: nil)
             NotificationManager.shared.postSuccess(
-                title: "ArchiveX · \(title)",
+                title: "Ez · \(title)",
                 body: detail,
                 revealURL: revealURL
             ) { [weak job] delivered in

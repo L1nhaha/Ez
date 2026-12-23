@@ -22,7 +22,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             backing: .buffered,
             defer: false
         )
-        window.title = "ArchiveX"
+        window.title = "Ez"
         window.minSize = NSSize(width: 920, height: 600)
         window.tabbingMode = .disallowed
         window.isReleasedWhenClosed = false
@@ -45,10 +45,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         setupToolbar()
         wireCallbacks()
         window.setContentSize(NSSize(width: 1180, height: 760))
-        if !window.setFrameUsingName("ArchiveXMainWindow") {
+        if !window.setFrameUsingName("EzMainWindow") {
             window.center()
         }
-        window.setFrameAutosaveName("ArchiveXMainWindow")
+        window.setFrameAutosaveName("EzMainWindow")
         window.delegate = self
         updateTitle()
     }
@@ -59,7 +59,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
 
 
     private func setupToolbar() {
-        let toolbar = NSToolbar(identifier: "ArchiveXMainToolbar")
+        let toolbar = NSToolbar(identifier: "EzMainToolbar")
         toolbar.delegate = self
         toolbar.displayMode = .iconAndLabel
         toolbar.sizeMode = .regular
@@ -85,7 +85,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             self?.performExtraction(request: request, mode: .choose)
         }
         content.onError = { [weak self] message in
-            Alert.show(title: "ArchiveX", message: message, window: self?.window)
+            Alert.show(title: "Ez", message: message, window: self?.window)
         }
         content.onArchiveLoaded = { [weak self] snapshot in
             self?.sidebar.clearSelection()
@@ -132,7 +132,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         guard ArchiveFormat.isArchive(url) else {
             Alert.show(
                 title: "不支持的格式",
-                message: "“\(url.lastPathComponent)”不是 ArchiveX 能识别的压缩包。",
+                message: "“\(url.lastPathComponent)”不是 Ez 能识别的压缩包。",
                 window: window
             )
             return
@@ -218,6 +218,20 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         content.quickLook()
     }
 
+    @discardableResult
+    func openNestedArchive(atPath path: String) -> Bool {
+        content.openNestedArchive(atPath: path)
+    }
+
+    @discardableResult
+    func selectArchiveEntry(atPath path: String) -> Bool {
+        content.browser.selectNode(atPath: path)
+    }
+
+    func navigateBackInArchive() {
+        content.browser.navigateBack()
+    }
+
     func testCurrentArchive() {
         guard let snapshot = content.currentSnapshot else { return }
         JobCenter.shared.test(archive: snapshot.url, password: content.browser.password)
@@ -228,8 +242,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     }
 
     func revealCurrentArchive() {
-        guard let snapshot = content.currentSnapshot else { return }
-        NSWorkspace.shared.activateFileViewerSelecting([snapshot.url])
+        guard let archiveURL = content.rootArchiveURL else { return }
+        NSWorkspace.shared.activateFileViewerSelecting([archiveURL])
     }
 
     func focusSearch() {
@@ -253,7 +267,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         frameView.cacheDisplay(in: bounds, to: rep)
         guard let data = rep.representation(using: .png, properties: [:]) else { return }
         try? data.write(to: url)
-        NSLog("ArchiveX wrote screenshot to \(url.path), size=\(rep.pixelsWide)x\(rep.pixelsHigh)")
+        NSLog("Ez wrote screenshot to \(url.path), size=\(rep.pixelsWide)x\(rep.pixelsHigh)")
     }
 
     private func updateTitle() {
@@ -262,14 +276,14 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             if let snapshot = content.currentSnapshot {
                 window?.title = snapshot.url.lastPathComponent
                 window?.subtitle = "\(snapshot.format.displayName) · \(Formatting.bytes(snapshot.archiveSize)) · \(snapshot.fileCount) 个文件"
-                window?.representedURL = snapshot.url
+                window?.representedURL = content.rootArchiveURL ?? snapshot.url
             }
         case .library:
-            window?.title = content.libraryFolderURL.map(UserFolderName.displayName(for:)) ?? "ArchiveX"
+            window?.title = content.libraryFolderURL.map(UserFolderName.displayName(for:)) ?? "Ez"
             window?.subtitle = content.libraryFolderURL?.path ?? ""
             window?.representedURL = content.libraryFolderURL
         case .welcome:
-            window?.title = "ArchiveX"
+            window?.title = "Ez"
             window?.subtitle = "预览、选择、解压"
             window?.representedURL = nil
         }
@@ -401,7 +415,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             let item = NSToolbarItem(itemIdentifier: itemIdentifier)
             item.label = "设置"
             item.paletteLabel = "设置"
-            item.toolTip = "打开 ArchiveX 设置"
+            item.toolTip = "打开 Ez 设置"
             item.image = UI.symbol("gearshape", size: 18)
             item.target = self
             item.action = #selector(settingsToolbarTapped)

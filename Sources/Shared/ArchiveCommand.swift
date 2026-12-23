@@ -64,19 +64,19 @@ enum CommandBridgeError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidCommand: return "命令格式无效。"
-        case .unableToLaunchApp: return "无法启动 ArchiveX。"
+        case .unableToLaunchApp: return "无法启动 Ez。"
         case .unableToPrepareCommand: return "无法准备跨进程命令。"
         }
     }
 }
 
 enum CommandBridge {
-    static let scheme = "archivex"
+    static let scheme = "ez"
     static let bundleIdentifier = "com.archivex.app"
     static let finderBundleIdentifier = "com.archivex.app.finder"
 
-    private static let commandPasteboardPrefix = "com.archivex.command."
-    private static let commandPasteboardType = NSPasteboard.PasteboardType("com.archivex.command.json")
+    private static let commandPasteboardPrefix = "com.ez.command."
+    private static let commandPasteboardType = NSPasteboard.PasteboardType("com.ez.command.json")
     private static let maximumInlinePayloadLength = 6000
 
     static func isCommandURL(_ url: URL) -> Bool {
@@ -130,7 +130,7 @@ enum CommandBridge {
             configuration.addsToRecentItems = false
             NSWorkspace.shared.open([url], withApplicationAt: appURL, configuration: configuration) { _, error in
                 if let error {
-                    NSLog("ArchiveX: unable to open command URL: \(error.localizedDescription)")
+                    NSLog("Ez: unable to open command URL: \(error.localizedDescription)")
                 }
             }
         } else {

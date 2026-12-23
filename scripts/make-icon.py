@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate ArchiveX.icns without Xcode (Pillow + iconutil)."""
+"""Generate Ez.icns without Xcode (Pillow + iconutil)."""
 from pathlib import Path
 import math
 import shutil

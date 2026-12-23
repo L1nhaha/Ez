@@ -11,7 +11,7 @@ enum ArchiveEngineError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .toolMissing:
-            return "找不到内置的 7-Zip 引擎。请重新构建并安装 ArchiveX。"
+            return "找不到内置的 7-Zip 引擎。请重新构建并安装 Ez。"
         case .passwordRequired:
             return "该压缩包需要密码。"
         case .cancelled:
@@ -304,7 +304,7 @@ final class ArchiveEngine {
     private func decompressTarOuter(archiveURL: URL, tool: URL) throws -> (URL, URL) {
         let manager = FileManager.default
         let directory = manager.temporaryDirectory
-            .appendingPathComponent("ArchiveX-Tar-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("Ez-Tar-\(UUID().uuidString)", isDirectory: true)
         try manager.createDirectory(at: directory, withIntermediateDirectories: true)
 
         let arguments = [
@@ -365,7 +365,7 @@ final class ArchiveEngine {
         let candidates: [URL?] = [
             Bundle.main.url(forResource: "7zz", withExtension: nil),
             Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/7zz"),
-            URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Applications/ArchiveX.app/Contents/Resources/7zz")
+            URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Applications/Ez.app/Contents/Resources/7zz")
         ]
         for candidate in candidates {
             if let candidate, fileManager.isExecutableFile(atPath: candidate.path) {

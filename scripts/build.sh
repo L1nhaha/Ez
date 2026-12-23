@@ -3,8 +3,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$ROOT/build"
-APP="$BUILD/ArchiveX.app"
-APPEX="$APP/Contents/PlugIns/ArchiveXFinder.appex"
+APP="$BUILD/Ez.app"
+APPEX="$APP/Contents/PlugIns/EzFinder.appex"
 CONFIG="${1:-release}"
 CODESIGN_IDENTITY="${CODESIGN_IDENTITY:--}"
 SDK="$(xcrun --show-sdk-path)"
@@ -47,7 +47,7 @@ xattr -c "$APP/Contents/Resources/7zz" 2>/dev/null || true
 echo "==> Compiling app (Swift $ARCH)"
 "$SWIFTC" \
     "${SWIFT_FLAGS[@]}" \
-    -module-name ArchiveXApp \
+    -module-name EzApp \
     -framework AppKit \
     -framework FinderSync \
     -framework QuickLookUI \
@@ -55,14 +55,14 @@ echo "==> Compiling app (Swift $ARCH)"
     -framework UserNotifications \
     "$ROOT"/Sources/Shared/*.swift \
     "$ROOT"/Sources/App/*.swift \
-    -o "$APP/Contents/MacOS/ArchiveX"
+    -o "$APP/Contents/MacOS/Ez"
 
 echo "==> Compiling Finder Sync extension"
 "$SWIFTC" \
     "${SWIFT_FLAGS[@]}" \
     -parse-as-library \
     -application-extension \
-    -module-name ArchiveXFinder \
+    -module-name EzFinder \
     -framework FinderSync \
     -framework AppKit \
     -Xlinker -e -Xlinker _NSExtensionMain \
@@ -70,7 +70,7 @@ echo "==> Compiling Finder Sync extension"
     "$ROOT"/Sources/Shared/ArchiveTypes.swift \
     "$ROOT"/Sources/Shared/Formatting.swift \
     "$ROOT"/Sources/Finder/FinderSync.swift \
-    -o "$APPEX/Contents/MacOS/ArchiveXFinder"
+    -o "$APPEX/Contents/MacOS/EzFinder"
 
 echo "==> Validating plists"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
@@ -79,7 +79,7 @@ plutil -lint "$APPEX/Contents/Info.plist" >/dev/null
 echo "==> Signing ($CODESIGN_IDENTITY)"
 codesign --force --sign "$CODESIGN_IDENTITY" --timestamp=none "$APP/Contents/Resources/7zz" >/dev/null
 codesign --force --sign "$CODESIGN_IDENTITY" --timestamp=none \
-    --entitlements "$ROOT/Resources/ArchiveXFinder.entitlements" "$APPEX" >/dev/null
+    --entitlements "$ROOT/Resources/EzFinder.entitlements" "$APPEX" >/dev/null
 codesign --force --sign "$CODESIGN_IDENTITY" --timestamp=none "$APP" >/dev/null
 codesign --verify --deep --strict --verbose=1 "$APP"
 

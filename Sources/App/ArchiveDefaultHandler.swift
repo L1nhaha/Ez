@@ -2,7 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 /// Changes the macOS default application for archive types so that
-/// double-clicking an archive can open the ArchiveX preview window.
+/// double-clicking an archive can open the Ez preview window.
 enum ArchiveDefaultHandler {
     struct Target {
         let type: UTType
@@ -78,7 +78,7 @@ enum ArchiveDefaultHandler {
         NSWorkspace.shared.urlForApplication(toOpen: type)
     }
 
-    static func isArchiveX(_ url: URL?) -> Bool {
+    static func isEz(_ url: URL?) -> Bool {
         guard let url else { return false }
         if let identifier = Bundle(url: url)?.bundleIdentifier,
            identifier == applicationIdentifier {
@@ -87,12 +87,12 @@ enum ArchiveDefaultHandler {
         return url.standardizedFileURL.path == applicationURL.standardizedFileURL.path
     }
 
-    static func isArchiveXDefault(for type: UTType) -> Bool {
-        isArchiveX(currentDefaultApplication(for: type))
+    static func isEzDefault(for type: UTType) -> Bool {
+        isEz(currentDefaultApplication(for: type))
     }
 
     static func displayName(for url: URL) -> String {
-        if isArchiveX(url) { return "ArchiveX" }
+        if isEz(url) { return "Ez" }
         var localized = FileManager.default.displayName(atPath: url.path)
         if localized.hasSuffix(".app") {
             localized = String(localized.dropLast(4))
@@ -118,7 +118,7 @@ enum ArchiveDefaultHandler {
 
     // MARK: - Changes
 
-    /// Make ArchiveX the default handler for archive types. The previous
+    /// Make Ez the default handler for archive types. The previous
     /// handlers are remembered so the change can be undone later.
     static func applyPreviewDefault(completion: @escaping (Result) -> Void) {
         let appURL = applicationURL
@@ -141,7 +141,7 @@ enum ArchiveDefaultHandler {
             index += 1
 
             let current = currentDefaultApplication(for: target.type)
-            if isArchiveX(current) {
+            if isEz(current) {
                 result.skipped.append(target.label)
                 step()
                 return
@@ -164,9 +164,9 @@ enum ArchiveDefaultHandler {
         step()
     }
 
-    /// Restore the default handlers that were active before ArchiveX took
+    /// Restore the default handlers that were active before Ez took
     /// over. Formats that never had another handler (e.g. RAR on a clean Mac)
-    /// are left with ArchiveX.
+    /// are left with Ez.
     static func restoreSystemDefault(completion: @escaping (Result) -> Void) {
         let targets = self.targets
         var previous = AppSettings.previousArchiveDefaultHandlers
@@ -186,7 +186,7 @@ enum ArchiveDefaultHandler {
             let target = targets[index]
             index += 1
 
-            guard isArchiveX(currentDefaultApplication(for: target.type)) else {
+            guard isEz(currentDefaultApplication(for: target.type)) else {
                 previous.removeValue(forKey: target.type.identifier)
                 result.skipped.append(target.label)
                 step()
@@ -194,7 +194,7 @@ enum ArchiveDefaultHandler {
             }
 
             // Only undo types that this setting actually changed. Types that
-            // were already handled by ArchiveX before (for example RAR on a
+            // were already handled by Ez before (for example RAR on a
             // clean Mac) must stay untouched.
             guard let savedPath = previous[target.type.identifier] else {
                 result.skipped.append(target.label)
@@ -205,7 +205,7 @@ enum ArchiveDefaultHandler {
             var destination: URL?
             if !savedPath.isEmpty {
                 let savedURL = URL(fileURLWithPath: savedPath)
-                if FileManager.default.fileExists(atPath: savedURL.path), !isArchiveX(savedURL) {
+                if FileManager.default.fileExists(atPath: savedURL.path), !isEz(savedURL) {
                     destination = savedURL
                 }
             }
@@ -217,7 +217,7 @@ enum ArchiveDefaultHandler {
             }
 
             guard let destination else {
-                // No restorable system handler for this format. Leave ArchiveX
+                // No restorable system handler for this format. Leave Ez
                 // in place rather than pointing the type at an unrelated app.
                 previous.removeValue(forKey: target.type.identifier)
                 result.skipped.append(target.label)

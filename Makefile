@@ -13,7 +13,7 @@ install: build
 	./scripts/install.sh --no-build
 
 run:
-	open "build/ArchiveX.app"
+	open "build/Ez.app"
 
 samples:
 	./scripts/make-samples.sh
@@ -23,11 +23,16 @@ icon:
 
 test:
 	@echo "==> Engine diagnostics"
-	./build/ArchiveX.app/Contents/MacOS/ArchiveX --test "Samples/设计资料.zip"
-	./build/ArchiveX.app/Contents/MacOS/ArchiveX --list "Samples/设计资料.zip" | head -12
-	@rm -rf /tmp/archivex-make-test
-	./build/ArchiveX.app/Contents/MacOS/ArchiveX --extract "Samples/设计资料.zip" /tmp/archivex-make-test "设计资料/界面稿"
-	@find /tmp/archivex-make-test -type f
+	./build/Ez.app/Contents/MacOS/Ez --test "Samples/设计资料.zip"
+	./build/Ez.app/Contents/MacOS/Ez --list "Samples/设计资料.zip" | head -12
+	@rm -rf /tmp/ez-make-test
+	./build/Ez.app/Contents/MacOS/Ez --extract "Samples/设计资料.zip" /tmp/ez-make-test "设计资料/界面稿"
+	@find /tmp/ez-make-test -type f
+	./build/Ez.app/Contents/MacOS/Ez --test-temp-archive
+	./build/Ez.app/Contents/MacOS/Ez --test-clipboard "Samples/设计资料.zip" "设计资料/说明.txt"
+	@rm -rf /tmp/ez-make-export && mkdir -p /tmp/ez-make-export
+	./build/Ez.app/Contents/MacOS/Ez --export-entry "Samples/设计资料.zip" "设计资料/界面稿" /tmp/ez-make-export/界面稿
+	@test -f "/tmp/ez-make-export/界面稿/按钮文案.txt"
 
 clean:
 	rm -rf build .build/AppIcon.iconset

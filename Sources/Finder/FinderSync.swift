@@ -2,8 +2,8 @@ import AppKit
 import Darwin
 import FinderSync
 
-@objc(ArchiveXFinderSync)
-final class ArchiveXFinderSync: FIFinderSync {
+@objc(EzFinderSync)
+final class EzFinderSync: FIFinderSync {
     private var lastSelection: [URL] = []
 
     override init() {
@@ -30,7 +30,7 @@ final class ArchiveXFinderSync: FIFinderSync {
             }
         }
         controller.directoryURLs = directories
-        NSLog("ArchiveXFinderSync initialized dirs=\(directories.map(\.path).sorted())")
+        NSLog("EzFinderSync initialized dirs=\(directories.map(\.path).sorted())")
     }
 
     private static func realUserHome() -> String {
@@ -41,13 +41,13 @@ final class ArchiveXFinderSync: FIFinderSync {
         return "/Users/\(NSUserName())"
     }
 
-    override var toolbarItemName: String { "ArchiveX" }
+    override var toolbarItemName: String { "Ez" }
 
-    override var toolbarItemToolTip: String { "ArchiveX：新建压缩包或打开应用" }
+    override var toolbarItemToolTip: String { "Ez：新建压缩包或打开应用" }
 
     override var toolbarItemImage: NSImage {
         let configuration = NSImage.SymbolConfiguration(pointSize: 16, weight: .regular)
-        let image = NSImage(systemSymbolName: "archivebox", accessibilityDescription: "ArchiveX")?
+        let image = NSImage(systemSymbolName: "archivebox", accessibilityDescription: "Ez")?
             .withSymbolConfiguration(configuration) ?? NSImage(size: NSSize(width: 16, height: 16))
         image.isTemplate = true
         return image
@@ -59,7 +59,7 @@ final class ArchiveXFinderSync: FIFinderSync {
         if !liveSelection.isEmpty {
             lastSelection = liveSelection
         }
-        NSLog("ArchiveXFinder menu kind=\(menuKind.rawValue) live=\(liveSelection.count) cached=\(lastSelection.count)")
+        NSLog("EzFinder menu kind=\(menuKind.rawValue) live=\(liveSelection.count) cached=\(lastSelection.count)")
 
         switch menuKind {
         case .contextualMenuForItems, .contextualMenuForSidebar:
@@ -129,7 +129,7 @@ final class ArchiveXFinderSync: FIFinderSync {
         let menu = NSMenu()
         menu.autoenablesItems = false
         menu.addItem(makeItem(title: "新建压缩包…", imageName: "plus", action: #selector(newArchiveAction(_:))))
-        menu.addItem(makeItem(title: "打开 ArchiveX", imageName: "arrow.up.forward.app", action: #selector(openArchiveX(_:))))
+        menu.addItem(makeItem(title: "打开 Ez", imageName: "arrow.up.forward.app", action: #selector(openEz(_:))))
         return menu
     }
 
@@ -345,15 +345,15 @@ final class ArchiveXFinderSync: FIFinderSync {
     @objc private func newArchiveAction(_ sender: NSMenuItem) {
         dispatch(
             ArchiveCommand(action: .newArchive, paths: []),
-            failureTitle: "无法打开 ArchiveX"
+            failureTitle: "无法打开 Ez"
         )
     }
 
-    @objc private func openArchiveX(_ sender: NSMenuItem) {
+    @objc private func openEz(_ sender: NSMenuItem) {
         if let appURL = CommandBridge.containingAppURL() {
             NSWorkspace.shared.openApplication(at: appURL, configuration: NSWorkspace.OpenConfiguration()) { _, error in
                 if let error {
-                    NSLog("ArchiveXFinder open app failed: \(error.localizedDescription)")
+                    NSLog("EzFinder open app failed: \(error.localizedDescription)")
                 }
             }
         } else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: CommandBridge.bundleIdentifier) {

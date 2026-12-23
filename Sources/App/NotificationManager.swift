@@ -74,7 +74,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             content.title = title
             content.body = body
             content.sound = .default
-            content.threadIdentifier = "ArchiveX"
+            content.threadIdentifier = "Ez"
             if let revealURL {
                 content.userInfo = ["revealPath": revealURL.path]
             }
