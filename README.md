@@ -1,12 +1,27 @@
 # Ez
 
-Ez 是一款为 macOS 原生开发的双入口解压缩工具：
+**Ez** 是一款为 macOS 原生开发的解压缩工具：在 Finder 里右键就能用，也可以先预览压缩包、只解压需要的部分。无 Electron、无第三方运行时，使用 Swift + AppKit 编写，内置 7-Zip 引擎。
 
-1. **Finder 右键二级菜单**：不打开主程序，也能在 Finder 中直接预览、解压到桌面/文稿/下载、测试压缩包，或把文件压缩成 ZIP / 7Z。
-2. **压缩包预览窗口**：先浏览压缩包里的目录树和文件信息，再只解压选中的文件或文件夹，不必每次全部解压。
-3. **macOS 元数据清理**：压缩时自动排除 `.DS_Store`、`__MACOSX`、`._*` 等文件，避免在 Windows、Linux、NAS 等其他设备上看到无用的 macOS 文件。
+**当前版本：1.8.0** · [下载最新版](../../releases/latest) · [更新日志](CHANGELOG.md)
+
+## 亮点
+
+- **Finder 右键二级菜单**：不打开主程序，直接预览、解压到桌面/文稿/下载、测试压缩包，或压缩为 ZIP / 7Z / TAR.GZ。
+- **预览与选择性解压**：目录树浏览，按需勾选文件/文件夹解压，支持搜索、列排序和 Quick Look 预览。
+- **嵌套压缩包**：压缩包里的压缩包可双击进入，支持多层嵌套，带路径导航与返回。
+- **复制与拖拽导出**：预览列表里 `⌘C` 复制真实文件，或直接拖到 Finder / 桌面。
+- **标签页与独立窗口**：打开新压缩包时新建标签页（默认）或独立窗口，适合并排对比。
+- **双击压缩包预览**：可把 ZIP、7Z、RAR、TAR 等格式的默认打开方式设为 Ez。
+- **Windows 兼容**：自动排除 macOS 元数据；检测 Windows 非法文件名；可选 GBK 文件名 ZIP，兼容旧版 Windows 自带解压。
+- **通知设置**：成功后可选择不提示 / 应用内提示 / 系统通知；失败始终弹窗。
+
+## 截图
 
 ![Ez 预览窗口](Docs/ez-preview.png)
+
+![Ez 标签页](Docs/ez-tabs.png)
+
+![Ez 设置](Docs/ez-settings.png)
 
 ![Ez 欢迎页](Docs/ez-welcome.png)
 
@@ -181,10 +196,16 @@ RAR 只支持解压和浏览，不支持创建。RAR 的压缩算法是专有格
 - 不需要完整 Xcode
 - Python 3 + Pillow 只在重新生成图标时需要（仓库已包含生成好的 `.icns`）
 
+### 下载安装包
+
+从 [Releases](../../releases/latest) 下载 `Ez-1.8.0.zip`，解压后把 `Ez.app` 拖入“应用程序”。
+
+> 当前安装包为 ad-hoc 签名、未经 Apple 公证；首次打开若被 Gatekeeper 拦截，请右键 → 打开，或执行 `xattr -dr com.apple.quarantine /Applications/Ez.app`。
+
 ### 一条命令安装
 
 ```bash
-cd "/Users/lin/project/压缩包软件"
+cd Ez        # 仓库根目录
 make install
 ```
 
@@ -212,9 +233,9 @@ make build                 # 生成 build/Ez.app
 2. 勾选 **Ez**。
 3. 如果仍未出现，打开 Ez 设置 → **Finder** → **修复 Finder 集成**。它会重新注册扩展，并提供重启 Finder 的操作。
 4. 欢迎页的 Finder 提示现在只会在扩展未启用时出现；可以点“不再提示”隐藏，也可以在设置 → Finder 中重新开启。扩展启用后提示会自动消失。
+5. 也可以手动执行：
 
 ![Finder 启用提示与“不再提示”](Docs/ez-finder-prompt.png)
-4. 也可以手动执行：
 
 ```bash
 killall Finder
