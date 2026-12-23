@@ -36,6 +36,7 @@ final class PreviewWindowController: NSWindowController, NSWindowDelegate {
         )
         window.title = displayName
         window.subtitle = "Ez 快速预览"
+        window.tabbingMode = .disallowed
         window.minSize = NSSize(width: 520, height: 420)
         window.center()
         window.isReleasedWhenClosed = false

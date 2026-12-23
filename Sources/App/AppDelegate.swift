@@ -1,13 +1,14 @@
 import AppKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
-    private var mainWindowController: MainWindowController?
+    private var mainWindowControllers: [MainWindowController] = []
     private var pendingWindowWorkItem: DispatchWorkItem?
     private var handledExternalCommand = false
     private var screenshotOutput: URL?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
+        NSWindow.allowsAutomaticWindowTabbing = true
         NotificationManager.shared.configure()
         buildMainMenu()
     }
@@ -72,10 +73,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
            welcomeIndex + 1 < CommandLine.arguments.count {
             screenshotOutput = URL(fileURLWithPath: CommandLine.arguments[welcomeIndex + 1])
             handledExternalCommand = true
-            _ = showMainWindow()
+            let controller = showMainWindow()
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in
                 guard let self, let output = self.screenshotOutput else { return }
-                self.mainWindowController?.captureWindow(to: output)
+                controller.captureWindow(to: output)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                     NSApp.terminate(nil)
                 }
@@ -95,7 +96,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                 _ = controller.openNestedArchive(atPath: entryPath)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
                     guard let self, let output = self.screenshotOutput else { return }
-                    self.mainWindowController?.captureWindow(to: output)
+                    controller.captureWindow(to: output)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                         NSApp.terminate(nil)
                     }
@@ -121,13 +122,71 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                         controller.navigateBackInArchive()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
                             guard let self, let output = self.screenshotOutput else { return }
-                            self.mainWindowController?.captureWindow(to: output)
+                            controller.captureWindow(to: output)
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                                 NSApp.terminate(nil)
                             }
                         }
                     }
                 }
+            }
+            return
+        }
+
+        if let tabsIndex = CommandLine.arguments.firstIndex(of: "--screenshot-tabs"),
+           tabsIndex + 3 < CommandLine.arguments.count {
+            let firstArchive = URL(fileURLWithPath: CommandLine.arguments[tabsIndex + 1])
+            let secondArchive = URL(fileURLWithPath: CommandLine.arguments[tabsIndex + 2])
+            let output = URL(fileURLWithPath: CommandLine.arguments[tabsIndex + 3])
+            handledExternalCommand = true
+            _ = openArchive(url: firstArchive, modeOverride: .tab)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                guard let self else { return }
+                let controller = self.openArchive(url: secondArchive, modeOverride: .tab)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    controller.captureWindow(to: output)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                        NSApp.terminate(nil)
+                    }
+                }
+            }
+            return
+        }
+
+        if let windowsIndex = CommandLine.arguments.firstIndex(of: "--screenshot-windows"),
+           windowsIndex + 3 < CommandLine.arguments.count {
+            let firstArchive = URL(fileURLWithPath: CommandLine.arguments[windowsIndex + 1])
+            let secondArchive = URL(fileURLWithPath: CommandLine.arguments[windowsIndex + 2])
+            let output = URL(fileURLWithPath: CommandLine.arguments[windowsIndex + 3])
+            handledExternalCommand = true
+            _ = openArchive(url: firstArchive, modeOverride: .window)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                guard let self else { return }
+                let controller = self.openArchive(url: secondArchive, modeOverride: .window)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    controller.captureWindow(to: output)
+                    NSLog("Ez window diagnostic: controllers=\(self.mainWindowControllers.count) tabs=\(controller.window?.tabbedWindows?.count ?? 0)")
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                        NSApp.terminate(nil)
+                    }
+                }
+            }
+            return
+        }
+
+        if let diagnosticIndex = CommandLine.arguments.firstIndex(of: "--window-diagnostic"),
+           diagnosticIndex + 2 < CommandLine.arguments.count {
+            let firstArchive = URL(fileURLWithPath: CommandLine.arguments[diagnosticIndex + 1])
+            let secondArchive = URL(fileURLWithPath: CommandLine.arguments[diagnosticIndex + 2])
+            handledExternalCommand = true
+            let first = openArchive(url: firstArchive, modeOverride: .tab)
+            let same = openArchive(url: firstArchive, modeOverride: .tab)
+            let second = openArchive(url: secondArchive, modeOverride: .tab)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
+                guard let self else { return }
+                let tabCount = first.window?.tabbedWindows?.count ?? 0
+                print("controllers=\(self.mainWindowControllers.count) samePathReused=\(first === same) secondIsTab=\(first !== second) tabs=\(tabCount)")
+                exit(0)
             }
             return
         }
@@ -141,7 +200,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             controller.openArchive(url: archive)
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
                 guard let self, let output = self.screenshotOutput else { return }
-                self.mainWindowController?.captureWindow(to: output)
+                controller.captureWindow(to: output)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
                     NSApp.terminate(nil)
                 }
@@ -150,7 +209,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
 
         let workItem = DispatchWorkItem { [weak self] in
-            guard let self, !self.handledExternalCommand, self.mainWindowController == nil else { return }
+            guard let self, !self.handledExternalCommand, self.mainWindowControllers.isEmpty else { return }
             self.showMainWindow()
         }
         pendingWindowWorkItem = workItem
@@ -195,16 +254,88 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
     }
 
+    private var activeMainWindowController: MainWindowController? {
+        if let controller = NSApp.keyWindow?.windowController as? MainWindowController,
+           mainWindowControllers.contains(where: { $0 === controller }) {
+            return controller
+        }
+        if let controller = NSApp.mainWindow?.windowController as? MainWindowController,
+           mainWindowControllers.contains(where: { $0 === controller }) {
+            return controller
+        }
+        return mainWindowControllers.last(where: { $0.window?.isVisible == true }) ?? mainWindowControllers.last
+    }
+
+    private func makeMainWindowController() -> MainWindowController {
+        let controller = MainWindowController()
+        mainWindowControllers.append(controller)
+        controller.onWindowClosed = { [weak self, weak controller] (closed: MainWindowController) in
+            guard let self else { return }
+            let controller = controller ?? closed
+            self.mainWindowControllers.removeAll { $0 === controller }
+        }
+        controller.onOpenArchiveRequest = { [weak self, weak controller] (url: URL) in
+            guard let self else { return }
+            _ = self.openArchive(url: url, preferredWindow: controller)
+        }
+        return controller
+    }
+
     @discardableResult
     func showMainWindow() -> MainWindowController {
-        if let mainWindowController {
-            mainWindowController.showMainWindow()
-            return mainWindowController
+        if let controller = activeMainWindowController {
+            controller.showMainWindow()
+            return controller
         }
-        let controller = MainWindowController()
-        mainWindowController = controller
+        let controller = makeMainWindowController()
         controller.showWindow(nil)
         controller.showMainWindow()
+        return controller
+    }
+
+    @discardableResult
+    func openArchive(
+        url: URL,
+        password: String? = nil,
+        preferredWindow: MainWindowController? = nil,
+        modeOverride: ArchiveOpenMode? = nil
+    ) -> MainWindowController {
+        let target = url.standardizedFileURL
+        if let existing = mainWindowControllers.first(where: {
+            $0.representedArchiveURL?.standardizedFileURL == target
+        }) {
+            existing.showMainWindow()
+            return existing
+        }
+
+        let active = preferredWindow ?? activeMainWindowController
+        if let active, active.canReuseForNewArchive {
+            active.openArchive(url: url, password: password)
+            return active
+        }
+
+        let controller = makeMainWindowController()
+        let mode = modeOverride ?? AppSettings.archiveOpenMode
+        if mode == .tab, let anchor = active?.window {
+            controller.window?.tabbingMode = .preferred
+            controller.window?.tabbingIdentifier = "EzArchiveWindow"
+            anchor.tabbingMode = .preferred
+            anchor.tabbingIdentifier = "EzArchiveWindow"
+            controller.openArchive(url: url, password: password, activate: false)
+            anchor.addTabbedWindow(controller.window!, ordered: .above)
+            if anchor.tabbedWindows == nil {
+                anchor.toggleTabBar(nil)
+            }
+            controller.showMainWindow()
+        } else {
+            controller.window?.tabbingMode = .disallowed
+            controller.openArchive(url: url, password: password, activate: false)
+            if let anchor = active?.window, anchor !== controller.window {
+                controller.window?.setFrameOrigin(NSPoint(x: anchor.frame.minX + 24, y: anchor.frame.minY - 24))
+            }
+            controller.showWindow(nil)
+            controller.showMainWindow()
+        }
         return controller
     }
 
@@ -245,8 +376,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                 Alert.show(title: "找不到压缩包", message: "要预览的文件已经不存在。")
                 return
             }
-            let controller = showMainWindow()
-            controller.openArchive(url: archive)
+            _ = openArchive(url: archive)
 
         case .extract:
             guard !archives.isEmpty else {
@@ -260,7 +390,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                 entries: command.entries,
                 password: command.password,
                 deleteSource: command.deleteSource,
-                parentWindow: mainWindowController?.window
+                parentWindow: activeMainWindowController?.window
             )
 
         case .test:
@@ -283,7 +413,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                     destination: command.destination.map { URL(fileURLWithPath: $0, isDirectory: true) }
                 )
             } else {
-                JobCenter.shared.compressFromCommand(command, parentWindow: mainWindowController?.window)
+                JobCenter.shared.compressFromCommand(command, parentWindow: activeMainWindowController?.window)
             }
 
         case .newArchive:
@@ -295,9 +425,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private func handleOpenedFiles(_ urls: [URL]) {
         guard !urls.isEmpty else { return }
         let archives = urls.filter { ArchiveFormat.isArchive($0) }
-        if archives.count == urls.count, let first = archives.first {
-            let controller = showMainWindow()
-            controller.openArchive(url: first)
+        if archives.count == urls.count {
+            for archive in archives {
+                _ = openArchive(url: archive)
+            }
         } else {
             CompressionOptionsWindowController.show(sources: urls)
         }
@@ -314,31 +445,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     @objc private func extractSelectedAction() {
-        mainWindowController?.extractSelected()
+        activeMainWindowController?.extractSelected()
     }
 
     @objc private func extractAllAction() {
-        mainWindowController?.extractAll()
+        activeMainWindowController?.extractAll()
     }
 
     @objc private func quickLookAction() {
-        mainWindowController?.quickLookSelected()
+        activeMainWindowController?.quickLookSelected()
     }
 
     @objc private func testArchiveAction() {
-        mainWindowController?.testCurrentArchive()
+        activeMainWindowController?.testCurrentArchive()
     }
 
     @objc private func refreshAction() {
-        mainWindowController?.refreshCurrentArchive()
+        activeMainWindowController?.refreshCurrentArchive()
     }
 
     @objc private func revealArchiveAction() {
-        mainWindowController?.revealCurrentArchive()
+        activeMainWindowController?.revealCurrentArchive()
     }
 
     @objc private func findAction() {
-        mainWindowController?.focusSearch()
+        activeMainWindowController?.focusSearch()
     }
 
     @objc private func showSettingsAction() {
@@ -346,7 +477,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     @objc private func enableFinderAction() {
-        FinderExtensionManager.enable(presentingWindow: mainWindowController?.window)
+        FinderExtensionManager.enable(presentingWindow: activeMainWindowController?.window)
     }
 
     @objc private func openFinderSettingsAction() {
@@ -364,6 +495,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         • 选中单个文件后按空格键或点击“预览”，可以用快速预览查看内容。
         • 压缩包内的压缩包可以双击进入；用顶部“返回”逐层回到外层。
         • 右键“复制文件”或按 ⌘C 可把真实文件复制到剪贴板；也可以直接拖到 Finder 或桌面复制。
+        • 已打开一个压缩包后，再打开另一个会按“设置 → 通用 → 打开新压缩包时”新建标签页或独立窗口。
         • 选择普通文件或文件夹后右键，可使用“压缩为”二级菜单创建 ZIP 或 7Z。
 
         Ez 使用内置的 7-Zip 引擎，支持 ZIP、7Z、RAR、TAR、GZ、BZ2、XZ、DMG 等常见格式。
@@ -374,9 +506,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
-        let canArchive = mainWindowController?.canExtractAll ?? false
-        let canSelected = mainWindowController?.canExtractSelected ?? false
-        let canQuickLook = mainWindowController?.canQuickLook ?? false
+        let canArchive = activeMainWindowController?.canExtractAll ?? false
+        let canSelected = activeMainWindowController?.canExtractSelected ?? false
+        let canQuickLook = activeMainWindowController?.canQuickLook ?? false
         switch menuItem.action {
         case #selector(extractSelectedAction):
             return canSelected

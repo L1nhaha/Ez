@@ -21,6 +21,7 @@ final class JobWindowController: NSWindowController, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
+        window.tabbingMode = .disallowed
         window.title = title
         window.isReleasedWhenClosed = false
         window.center()

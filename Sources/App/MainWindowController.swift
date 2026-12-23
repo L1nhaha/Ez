@@ -14,6 +14,11 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     private let sidebar = SidebarViewController()
     private let content = ContentViewController()
     private let searchItem = NSSearchToolbarItem(itemIdentifier: .searchArchive)
+    var onOpenArchiveRequest: ((URL) -> Void)?
+    var onWindowClosed: ((MainWindowController) -> Void)?
+
+    var representedArchiveURL: URL? { content.currentArchiveURL }
+    var canReuseForNewArchive: Bool { !content.hasArchiveRequest }
 
     init() {
         let window = NSWindow(
@@ -24,7 +29,8 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
         )
         window.title = "Ez"
         window.minSize = NSSize(width: 920, height: 600)
-        window.tabbingMode = .disallowed
+        window.tabbingMode = .preferred
+        window.tabbingIdentifier = "EzArchiveWindow"
         window.isReleasedWhenClosed = false
         window.titlebarAppearsTransparent = false
         window.toolbarStyle = .unified
@@ -104,19 +110,34 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
 
     // MARK: - Public navigation
 
+    func windowWillClose(_ notification: Notification) {
+        onWindowClosed?(self)
+    }
+
     func showMainWindow() {
         guard let window else { return }
-        if !window.isVisible {
-            window.makeKeyAndOrderFront(nil)
+        if window.isMiniaturized {
+            window.deminiaturize(nil)
         }
+        window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    func openArchive(url: URL, password: String? = nil) {
-        showMainWindow()
+    func openArchive(url: URL, password: String? = nil, activate: Bool = true) {
+        if activate {
+            showMainWindow()
+        }
         searchItem.searchField.stringValue = ""
         content.openArchive(url: url, password: password)
         updateToolbarState()
+    }
+
+    func requestOpenArchive(url: URL) {
+        if let onOpenArchiveRequest {
+            onOpenArchiveRequest(url)
+        } else {
+            openArchive(url: url)
+        }
     }
 
     func openArchivePanel() {
@@ -137,7 +158,7 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
             )
             return
         }
-        openArchive(url: url)
+        requestOpenArchive(url: url)
     }
 
     func newArchivePanel() {
@@ -162,10 +183,10 @@ final class MainWindowController: NSWindowController, NSWindowDelegate, NSToolba
     private func handleDroppedFiles(_ urls: [URL]) {
         guard !urls.isEmpty else { return }
         let archives = urls.filter { ArchiveFormat.isArchive($0) }
-        if archives.count == 1 && urls.count == 1 {
-            openArchive(url: archives[0])
-        } else if archives.count == urls.count {
-            openArchive(url: archives[0])
+        if archives.count == urls.count {
+            for archive in archives {
+                requestOpenArchive(url: archive)
+            }
         } else {
             CompressionOptionsWindowController.show(sources: urls)
         }

@@ -14,6 +14,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         )
         window.title = "Ez 设置"
         window.isReleasedWhenClosed = false
+        window.tabbingMode = .disallowed
         window.toolbarStyle = .preference
         super.init(window: window)
         window.delegate = self
@@ -372,6 +373,18 @@ final class GeneralSettingsPane: SettingsPaneViewController {
             isOn: AppSettings.autoRevealResults
         ) { value in
             AppSettings.autoRevealResults = value
+        }
+
+        addSeparator()
+        addSection("窗口")
+        let openModes = ArchiveOpenMode.allCases
+        addPopupRow(
+            title: "打开新压缩包时",
+            detail: "已经打开一个压缩包后，再打开另一个路径的压缩包时使用。",
+            options: openModes.map(\.displayName),
+            selectedIndex: openModes.firstIndex(of: AppSettings.archiveOpenMode) ?? 0
+        ) { index in
+            AppSettings.archiveOpenMode = openModes[min(index, openModes.count - 1)]
         }
 
         addSeparator()

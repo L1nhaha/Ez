@@ -26,6 +26,18 @@ enum ArchiveDoubleClickAction: String, CaseIterable {
     }
 }
 
+enum ArchiveOpenMode: String, CaseIterable {
+    case tab
+    case window
+
+    var displayName: String {
+        switch self {
+        case .tab: return "新建标签页"
+        case .window: return "新建独立窗口"
+        }
+    }
+}
+
 enum AppSettings {
     enum Key {
         static let excludeMacMetadata = "excludeMacMetadata"
@@ -39,6 +51,7 @@ enum AppSettings {
         static let defaultLegacyWindowsZip = "defaultLegacyWindowsZip"
         static let checkWindowsNames = "checkWindowsNames"
         static let archiveDoubleClickAction = "archiveDoubleClickAction"
+        static let archiveOpenMode = "archiveOpenMode"
         static let previousArchiveDefaultHandlers = "previousArchiveDefaultHandlers"
     }
 
@@ -57,7 +70,8 @@ enum AppSettings {
             Key.finderWelcomePromptDismissed: false,
             Key.defaultLegacyWindowsZip: false,
             Key.checkWindowsNames: true,
-            Key.archiveDoubleClickAction: ArchiveDoubleClickAction.systemDefault.rawValue
+            Key.archiveDoubleClickAction: ArchiveDoubleClickAction.systemDefault.rawValue,
+            Key.archiveOpenMode: ArchiveOpenMode.tab.rawValue
         ])
     }
 
@@ -154,6 +168,17 @@ enum AppSettings {
         }
     }
 
+    static var archiveOpenMode: ArchiveOpenMode {
+        get {
+            let raw = defaults.string(forKey: Key.archiveOpenMode) ?? ArchiveOpenMode.tab.rawValue
+            return ArchiveOpenMode(rawValue: raw) ?? .tab
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: Key.archiveOpenMode)
+            NotificationCenter.default.post(name: didChange, object: nil)
+        }
+    }
+
     /// Default handlers that were active before Ez took over archive
     /// types, keyed by UTType identifier. Stored as application paths.
     static var previousArchiveDefaultHandlers: [String: String] {
@@ -195,6 +220,7 @@ enum AppSettings {
         defaults.set(false, forKey: Key.defaultLegacyWindowsZip)
         defaults.set(true, forKey: Key.checkWindowsNames)
         defaults.set(ArchiveDoubleClickAction.systemDefault.rawValue, forKey: Key.archiveDoubleClickAction)
+        defaults.set(ArchiveOpenMode.tab.rawValue, forKey: Key.archiveOpenMode)
         NotificationCenter.default.post(name: didChange, object: nil)
     }
 }

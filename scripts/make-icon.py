@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parent.parent
 RESOURCES = ROOT / "Resources"
 ICONSET = ROOT / ".build" / "AppIcon.iconset"
+SOURCE = RESOURCES / "AppIcon-Source.png"
 
 BASE = 1024
 SCALE = 4
@@ -213,7 +214,11 @@ def build_master():
 
 
 def main():
-    master = build_master()
+    if SOURCE.exists():
+        with Image.open(SOURCE) as source:
+            master = source.convert("RGBA").resize((S, S), Image.LANCZOS)
+    else:
+        master = build_master()
     RESOURCES.mkdir(exist_ok=True)
     master.resize((BASE, BASE), Image.LANCZOS).save(RESOURCES / "AppIcon-1024.png")
 

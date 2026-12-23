@@ -57,6 +57,7 @@ final class CompressionOptionsWindowController: NSWindowController, NSWindowDele
             backing: .buffered,
             defer: false
         )
+        window.tabbingMode = .disallowed
         window.title = "新建压缩包"
         window.isReleasedWhenClosed = false
         super.init(window: window)

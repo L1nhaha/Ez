@@ -44,7 +44,7 @@ final class ContentViewController: NSViewController {
         welcome.onDropFiles = { [weak self] urls in self?.onDropFiles?(urls) }
 
         library.onOpenArchive = { [weak self] url in
-            self?.parentWindowController?.openArchive(url: url)
+            self?.parentWindowController?.requestOpenArchive(url: url)
         }
         library.onOpenPanel = { [weak self] in self?.onOpenArchivePanel?() }
 
@@ -69,6 +69,8 @@ final class ContentViewController: NSViewController {
 
     var currentSnapshot: ArchiveSnapshot? { hasArchive ? browser.snapshot : nil }
     var rootArchiveURL: URL? { hasArchive ? browser.rootArchiveURL : nil }
+    var currentArchiveURL: URL? { currentMode == .archive ? browser.rootArchiveURL : nil }
+    var hasArchiveRequest: Bool { currentMode == .archive && browser.archiveURL != nil }
     var hasArchive: Bool { currentMode == .archive && browser.hasArchive }
     var canQuickLook: Bool { hasArchive && browser.canQuickLook }
     var selectedArchiveRequest: BrowserExtractionRequest? { hasArchive ? browser.extractionRequest(all: false) : nil }

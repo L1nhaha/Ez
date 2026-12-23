@@ -30,6 +30,7 @@ test:
 	@find /tmp/ez-make-test -type f
 	./build/Ez.app/Contents/MacOS/Ez --test-temp-archive
 	./build/Ez.app/Contents/MacOS/Ez --test-clipboard "Samples/设计资料.zip" "设计资料/说明.txt"
+	./build/Ez.app/Contents/MacOS/Ez --window-diagnostic "Samples/设计资料.zip" "Samples/项目备份.7z"
 	@rm -rf /tmp/ez-make-export && mkdir -p /tmp/ez-make-export
 	./build/Ez.app/Contents/MacOS/Ez --export-entry "Samples/设计资料.zip" "设计资料/界面稿" /tmp/ez-make-export/界面稿
 	@test -f "/tmp/ez-make-export/界面稿/按钮文案.txt"
